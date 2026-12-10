@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bought to be broken · Reporting from 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&amp;family=Work+Sans:wght@400;500&amp;family=Noto+Serif+SC:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+/* ===========================================
+   THEME: Soft Editorial, candy-blob variant
+   Cream paper, five pastel candies, soft irregular "squishy" blobs
+   =========================================== */
+:root{
+  --paper:#F2EEDF; --paper-2:#ECE6D2;
+  --ink:#2A241B; --ink-soft:#7A6E5D; --ink-faint:#9E927F;
+  --berry:#A8466F; /* deep candy pink: the one text accent */
+  --pink:#E1A4C2; --lemon:#D6DD63; --blush:#E8C9B6; --sage:#B7C7A8; --lilac:#C9BEDC;
+  --card:rgba(255,255,255,.55);
+  --rule-soft:rgba(42,36,27,.18);
+  --serif:'Cormorant Garamond','Noto Serif SC',Garamond,serif;
+  --sans:'Work Sans','Noto Serif SC',sans-serif;
+  --zh:'Noto Serif SC',serif;
+  --stage-bg:#d9d3c0; --slide-bg:var(--paper);
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+
+/* ===========================================
+   BASE SLIDE
+   =========================================== */
+.slide{background:var(--paper);color:var(--ink);font-family:var(--sans)}
+.slide::after{ /* faint paper grain */
+  content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:radial-gradient(rgba(42,36,27,.05) 1px,transparent 1.4px) 0 0/6px 6px}
+[lang="zh"]{font-family:var(--zh);letter-spacing:0;font-style:normal}
+
+/* === CHROME (fixed positions per design system) === */
+.eyebrow{position:absolute;top:60px;left:80px;font:400 28px/1 var(--sans);z-index:3}
+.pagedot{position:absolute;top:60px;right:80px;font:italic 400 26px/1 var(--serif);color:var(--ink-soft);z-index:3}
+.foot{position:absolute;left:80px;right:80px;bottom:50px;display:flex;justify-content:space-between;
+  font:italic 400 26px/1 var(--serif);color:var(--ink-soft);z-index:3}
+
+/* === TYPE === */
+h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.015em}
+h1 em,h2 em,h3 em{font-style:italic;font-weight:400}
+.display{font-size:200px;line-height:.9;letter-spacing:-.02em}
+.h-page{font-size:104px;line-height:.98}
+.h-card{font-size:64px;line-height:1}
+.kicker{font:italic 400 40px/1.25 var(--serif);color:var(--ink-soft)}
+.body{font:400 30px/1.5 var(--sans)}
+.small{font:400 24px/1.45 var(--sans);color:var(--ink-soft)}
+.num{font:italic 500 72px/.9 var(--serif)}
+.src{font:italic 400 24px/1.3 var(--serif);color:var(--ink-soft);border-top:1px dashed var(--rule-soft);padding-top:14px}
+/* === TEXT COLOUR TIERS ===
+   ink = headings & key numbers · berry = italic accents & kickers
+   ink-soft = supporting text · ink-faint = chrome & sources */
+h1 em,h2 em,h3 em{color:var(--berry)}
+.kicker{color:var(--berry)}
+.pagedot,.foot,.src,.credit{color:var(--ink-faint)!important}
+/* on candy blobs and the pink closer, berry/greys lose contrast: stay ink */
+.blob em,.blob .kicker,.s-close em,.s-close .kicker{color:var(--ink)}
+.blob .small{color:rgba(42,36,27,.78)!important}
+.s-close .pagedot,.s-close .foot{color:rgba(42,36,27,.7)!important}
+
+/* ===========================================
+   BLOBS: the "squishy" device
+   Irregular rounded shapes that breathe slowly and squish on click
+   =========================================== */
+.blob{position:absolute;display:flex;flex-direction:column;justify-content:center;
+  border-radius:58% 42% 54% 46% / 46% 56% 44% 54%;
+  animation:breathe 11s ease-in-out infinite alternate;cursor:pointer;
+  -webkit-user-select:none;user-select:none}
+.blob.b2{animation-duration:13s;animation-delay:-4s}
+.blob.b3{animation-duration:9s;animation-delay:-7s}
+.blob.b4{animation-duration:15s;animation-delay:-2s}
+@keyframes breathe{
+  0%{border-radius:58% 42% 54% 46% / 46% 56% 44% 54%}
+  33%{border-radius:46% 54% 40% 60% / 58% 44% 56% 42%}
+  66%{border-radius:62% 38% 48% 52% / 42% 50% 50% 58%}
+  100%{border-radius:50% 50% 60% 40% / 52% 62% 38% 48%}}
+.pink{--shell:var(--pink)} .lemon{--shell:var(--lemon)} .blush{--shell:var(--blush)}
+.sage{--shell:var(--sage)} .lilac{--shell:var(--lilac)} .glass{--shell:rgba(255,255,255,.55)}
+.pink,.lemon,.blush,.sage,.lilac,.glass{background:var(--shell)}
+.w.pink,.w.lemon,.w.lilac,.w.sage,.f.pink,.f.lemon,.f.lilac{background:var(--shell)}
+
+/* ===========================================
+   CRISPY CRUSH: click a blob → it bounces, cracks, the shell
+   shatters and the soft filling shows. Click again to re-seal.
+   =========================================== */
+.blob>*:not(.shard):not(.cracks):not(.crumb){position:relative;z-index:2}
+/* the filling: a paler, glossy core with sandy speckles and bubbles,
+   plus a thin rim of broken shell left around the edge */
+.blob.cracked{
+  background:
+    radial-gradient(ellipse 30% 18% at 34% 30%,rgba(255,255,255,.85),transparent 70%),
+    radial-gradient(circle at 66% 62%,rgba(255,255,255,.7) 0 2.6%,transparent 3.2%),
+    radial-gradient(circle at 28% 68%,rgba(255,255,255,.65) 0 1.8%,transparent 2.4%),
+    radial-gradient(circle at 58% 34%,rgba(255,255,255,.6) 0 1.3%,transparent 1.9%),
+    radial-gradient(color-mix(in srgb,var(--shell) 70%,#6b4a30) 1.1px,transparent 1.7px) 0 0/14px 14px,
+    radial-gradient(ellipse 60% 40% at 62% 70%,color-mix(in srgb,var(--shell) 72%,#fff7ec),transparent 70%),
+    radial-gradient(ellipse 50% 36% at 30% 40%,color-mix(in srgb,var(--shell) 60%,#fff7ec),transparent 72%),
+    #FFF6EA;
+  box-shadow:inset 0 0 40px 6px rgba(42,36,27,.10),inset 0 0 0 3px color-mix(in srgb,var(--shell) 80%,#fff)}
+.shard{position:absolute;inset:0;border-radius:inherit;z-index:1;pointer-events:none;
+  background:linear-gradient(140deg,rgba(255,255,255,.38),rgba(255,255,255,0) 45%),var(--shell);will-change:transform,opacity}
+.cracks{position:absolute;inset:0;border-radius:inherit;overflow:hidden;z-index:1;pointer-events:none}
+.cracks svg{width:100%;height:100%;max-width:none;max-height:none;overflow:visible}
+.cracks path{fill:none;stroke:rgba(42,36,27,.55);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.crumb{position:absolute;z-index:3;pointer-events:none;background:var(--shell);
+  border-radius:40% 60% 30% 70% / 60% 30% 70% 40%;box-shadow:inset 1px 1px 0 rgba(255,255,255,.5)}
+.sound-hint{position:fixed;left:18px;bottom:12px;z-index:1000;font:italic 400 16px/1 'Cormorant Garamond',serif;color:#5C5345;opacity:.6}
+.blob img,.pic{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.pic{position:absolute;animation:breathe 12s ease-in-out infinite alternate}
+
+/* === Soft card (rounded rectangle, translucent) === */
+.card{position:absolute;background:var(--card);border-radius:32px;padding:44px 48px}
+.pill{display:inline-block;border-radius:999px;padding:10px 26px;font:500 24px/1.2 var(--sans)}
+
+/* ===========================================
+   REVEAL ANIMATION (on the active slide)
+   =========================================== */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.pop{opacity:0;transform:scale(.6);transition:opacity .7s var(--ease),transform .9s cubic-bezier(.34,1.56,.64,1)}
+.slide.visible .reveal,.slide.visible .pop{opacity:1;transform:none}
+.d1{transition-delay:.08s}.d2{transition-delay:.2s}.d3{transition-delay:.32s}.d4{transition-delay:.44s}.d5{transition-delay:.56s}.d6{transition-delay:.68s}
+
+/* ===========================================
+   SLIDE 1 · COVER
+   =========================================== */
+.s-cover .swatches{position:absolute;top:56px;right:80px;display:flex;gap:14px}
+.s-cover .swatches i{position:relative;width:56px;height:56px;display:block}
+.s-cover .title{position:absolute;left:80px;top:250px;width:1000px}
+.s-cover .title .kicker{margin-top:48px;width:840px}
+.s-cover .by{position:absolute;left:80px;bottom:130px;font:400 28px/1.5 var(--sans)}
+.s-cover .by span{color:var(--ink-soft)}
+.s-cover .bl1{right:250px;top:130px;width:600px;height:600px}
+.s-cover .bl2{right:90px;top:430px;width:360px;height:340px}
+.s-cover .photo{right:180px;top:200px;width:620px;height:700px}
+.s-cover .credit{position:absolute;right:130px;bottom:120px;font:italic 400 22px/1 var(--serif);color:var(--ink-soft)}
+
+/* ===========================================
+   SLIDE 2 · HOOK
+   =========================================== */
+.s-hook h2{position:absolute;left:80px;top:200px;width:1040px}
+.s-hook .lede{position:absolute;left:80px;top:640px;width:900px}
+.s-hook .bA{left:1220px;top:170px;width:520px;height:440px;padding:0 90px}
+.s-hook .bB{left:1340px;top:560px;width:500px;height:380px;padding:0 70px}
+.s-hook .blob .h-card{font-size:56px}
+.s-hook .blob .small{color:var(--ink);margin-top:14px}
+.s-hook .arrow{position:absolute;left:1240px;top:600px;font:italic 400 120px/1 var(--serif);color:var(--ink-soft);transform:rotate(30deg)}
+
+/* ===========================================
+   SLIDE 3 · ANATOMY
+   =========================================== */
+.s-anat .bg{left:70px;top:150px;width:720px;height:820px}
+.s-anat .photo{left:110px;top:170px;width:640px;height:780px}
+.s-anat .credit{position:absolute;left:120px;bottom:60px;font:italic 400 22px/1 var(--serif);color:var(--ink-soft)}
+.s-anat h2{position:absolute;left:880px;top:150px;width:960px}
+.s-anat .steps{position:absolute;left:880px;top:420px;width:960px;display:grid;gap:26px}
+.s-anat .step{display:grid;grid-template-columns:110px 1fr;align-items:start;background:var(--card);border-radius:28px;padding:28px 36px}
+.s-anat .step h3{font-size:46px;line-height:1.05;margin-bottom:6px}
+.s-anat .step .num{font-size:64px}
+
+/* ===========================================
+   SLIDE 4 · OPPOSITE
+   =========================================== */
+.s-opp h2{position:absolute;left:80px;top:140px;width:1500px}
+.s-opp .vs{position:absolute;left:910px;top:560px;font:italic 400 64px/1 var(--serif);color:var(--ink-soft)}
+.s-opp .bL{left:120px;top:360px;width:760px;height:520px;padding:0 120px}
+.s-opp .bR{left:1020px;top:330px;width:800px;height:560px;padding:0 130px}
+.s-opp .blob .kicker{color:var(--ink);margin-bottom:12px}
+.s-opp .blob .body{margin-top:18px}
+.s-opp .note{position:absolute;left:80px;right:80px;bottom:120px;text-align:center}
+
+/* ===========================================
+   SLIDE 5 · OFF THE SCREEN
+   =========================================== */
+.s-off h2{position:absolute;left:80px;top:150px;width:1500px}
+.s-off .lede{position:absolute;left:80px;top:400px;width:1200px}
+.s-off .row{position:absolute;left:80px;right:80px;top:520px;height:420px}
+.s-off .blob{padding:0 70px;text-align:left}
+.s-off .o1{left:0;top:20px;width:520px;height:380px}
+.s-off .o2{left:560px;top:0;width:560px;height:400px}
+.s-off .o3{left:1170px;top:10px;width:590px;height:420px}
+.s-off .blob h3{font-size:46px;line-height:1.05;margin:8px 0 12px}
+.s-off .blob .num{font-size:56px}
+.s-off .blob .small{color:var(--ink)}
+.s-off .food{left:1420px;top:250px;width:420px;height:310px;z-index:2;rotate:4deg}
+.pcred{position:absolute;font:italic 400 22px/1 var(--serif);white-space:nowrap;z-index:3}
+/* photo credits: same look as the cover's "Image: @Lulu Pop" */
+.pcred{color:var(--ink-faint)}
+.pcred [lang="zh"]{font:italic 400 22px/1 var(--serif),var(--zh)}
+.s-off .pcred{right:90px;top:212px}
+
+/* ===========================================
+   SLIDE 6 · ALMOST A BUYER
+   =========================================== */
+.s-buy h2{position:absolute;left:80px;top:150px;width:1300px}
+.s-buy .stats{position:absolute;left:80px;right:80px;top:410px;height:440px}
+.s-buy .blob{align-items:center;text-align:center;padding:0 60px}
+.s-buy .blob .big{font:500 150px/.95 var(--serif);letter-spacing:-.02em}
+.s-buy .blob .body{font-size:28px;line-height:1.35;margin-top:14px}
+.s-buy .k1{left:0;top:20px;width:520px;height:420px}
+.s-buy .k2{left:580px;top:0;width:520px;height:440px}
+.s-buy .k3{left:1160px;top:30px;width:600px;height:410px}
+.s-buy .eq{position:absolute;font:italic 400 80px/1 var(--serif);color:var(--ink-soft)}
+.s-buy .end{position:absolute;left:80px;bottom:120px;width:1500px}
+
+/* ===========================================
+   SLIDE 7 · TWO REACTIONS
+   =========================================== */
+.s-react h2{position:absolute;left:80px;top:140px}
+.s-react .q{padding:0 120px}
+.s-react .q blockquote{font:500 52px/1.12 var(--serif);letter-spacing:-.01em}
+.s-react .q .mark{font:italic 400 180px/.5 var(--serif);color:var(--ink);opacity:.35;height:70px}
+.s-react .q .attr{font:500 24px/1.3 var(--sans);margin-top:24px}
+.s-react .q1{left:90px;top:330px;width:820px;height:600px}
+.s-react .q2{left:960px;top:300px;width:880px;height:640px}
+
+/* ===========================================
+   SLIDE 8 · WORRIES
+   =========================================== */
+.s-worry h2{position:absolute;left:80px;top:140px;width:820px}
+.s-worry .lede{position:absolute;left:80px;top:500px;width:720px}
+.s-worry .src{position:absolute;left:80px;bottom:120px;width:720px}
+.s-worry .grid{position:absolute;left:880px;right:80px;top:140px;bottom:120px;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.s-worry .w{border-radius:32px;padding:36px 38px;display:flex;flex-direction:column}
+.s-worry .w .num{font-size:56px;margin-bottom:10px}
+.s-worry .w h3{font-size:44px;line-height:1.02;margin-bottom:12px}
+.s-worry .w .small{color:var(--ink);font-size:23px}
+.s-worry .w:nth-child(1){border-radius:48px 28px 56px 30px}
+.s-worry .w:nth-child(2){border-radius:28px 56px 30px 48px}
+.s-worry .w:nth-child(3){border-radius:30px 48px 28px 56px}
+.s-worry .w:nth-child(4){border-radius:56px 30px 48px 28px}
+
+/* ===========================================
+   SLIDE 9 · ONE-OFF, COMPARED
+   =========================================== */
+.s-once h2{position:absolute;left:80px;top:140px;width:1600px}
+.s-once .lane{position:absolute;left:80px;right:80px;height:250px;display:grid;grid-template-columns:420px 1fr;align-items:center;gap:40px}
+.s-once .l1{top:350px}.s-once .l2{top:630px}
+.s-once .lane .lab h3{font-size:60px;line-height:1}
+.s-once .lane .lab .small{margin-top:8px}
+.s-once .track{position:relative;height:100%}
+.s-once .track::before{content:'';position:absolute;left:0;right:0;top:50%;border-top:1.5px dashed rgba(42,36,27,.35)}
+.s-once .tb{position:absolute;top:50%;transform:translateY(-50%);padding:0 48px;justify-content:center;text-align:center}
+.s-once .tb .body{font-size:26px;line-height:1.3}
+.s-once .tb h3{font-size:40px;line-height:1.05}
+
+/* ===========================================
+   SLIDE 10 · DESIGNED FOR THE LENS
+   =========================================== */
+.s-lens h2{position:absolute;left:80px;top:140px;width:1000px}
+.s-lens .lede{position:absolute;left:80px;top:410px;width:940px}
+.s-lens .feats{position:absolute;left:80px;top:590px;width:960px;display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.s-lens .f{border-radius:30px 40px 34px 44px;padding:30px 30px 34px;min-height:300px}
+.s-lens .f .num{font-size:56px}
+.s-lens .f h3{font-size:40px;line-height:1.05;margin:8px 0 10px}
+.s-lens .f .small{color:var(--ink);font-size:22px}
+.s-lens .bg{left:1130px;top:120px;width:700px;height:820px}
+.s-lens .photo{left:1180px;top:160px;width:620px;height:740px}
+.s-lens .rec{position:absolute;left:1300px;top:250px;z-index:4;background:rgba(255,255,255,.75);border-radius:999px;padding:10px 24px;font:500 24px/1 var(--sans);display:flex;gap:12px;align-items:center}
+.s-lens .rec i{width:16px;height:16px;border-radius:50%;background:#C8506E;animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:.15}}
+.s-lens .paw{left:1110px;top:600px;width:300px;height:300px;z-index:3;rotate:-6deg}
+.s-lens .sack{left:1250px;top:200px;width:540px;height:560px;z-index:2;rotate:4deg}
+.s-lens .pcred{left:1440px;top:860px;line-height:1.35}
+.s-lens .src{position:absolute;left:80px;bottom:120px;width:960px;border:0;padding:0}
+
+/* ===========================================
+   SLIDE 11 · FRAGILE / DURABLE
+   =========================================== */
+.s-trav h2{position:absolute;left:80px;top:150px;width:1700px}
+.s-trav .bS{left:120px;top:420px;width:620px;height:500px;padding:0 110px;text-align:center;align-items:center}
+.s-trav .bS .num{font-size:170px}
+.s-trav .bS .body{margin-top:12px}
+.s-trav .world{position:absolute;left:800px;top:380px;width:1000px;height:580px}
+.s-trav .world .blob{padding:0 40px;text-align:center;align-items:center;justify-content:center}
+.s-trav .world .blob .small{color:var(--ink);font-size:22px}
+.s-trav .world .big{left:260px;top:60px;width:560px;height:460px;padding:0 90px}
+.s-trav .world .big .body{font-size:32px}
+
+/* ===========================================
+   SLIDE 12 · CONFESSION
+   =========================================== */
+.s-conf .big{position:absolute;left:80px;top:220px;width:1240px}
+.s-conf .big h2{font-size:120px;line-height:1}
+.s-conf .sub{position:absolute;left:80px;top:720px;width:1100px}
+.s-conf .hand{right:110px;top:250px;width:470px;height:520px}
+.s-conf .cat{right:150px;top:290px;width:390px;height:440px;object-position:40% 70%}
+.s-conf .pcred{right:300px;top:790px}
+.s-conf .hand2{right:70px;top:660px;width:220px;height:200px}
+
+/* ===========================================
+   SLIDE 13 · CLOSER (full pink field)
+   =========================================== */
+.s-close{background:var(--pink)!important}
+.s-close .eyebrow,.s-close .pagedot,.s-close .foot{color:var(--ink)}
+.s-close h2{position:absolute;left:80px;top:190px;width:1220px;font-size:128px;line-height:.98}
+.s-close .thanks{position:absolute;left:80px;top:800px;font:italic 400 56px/1.1 var(--serif)}
+.s-close .refs{position:absolute;right:80px;bottom:110px;width:640px;font:400 20px/1.5 var(--sans);color:var(--ink);text-align:right}
+.s-close .c1{right:120px;top:120px;width:300px;height:280px}
+.s-close .c2{right:360px;top:330px;width:160px;height:150px}
+.s-close .c3{right:200px;top:430px;width:220px;height:200px}
+
+/* ===========================================
+   NON-SLIDE UI: counter, notes, edit
+   =========================================== */
+.counter{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:1000;font:italic 400 18px/1 'Cormorant Garamond',serif;color:#5C5345;background:rgba(242,238,223,.8);padding:6px 12px;border-radius:999px}
+.notes-panel{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(1100px,92vw);max-height:38vh;overflow:auto;z-index:1001;
+  background:rgba(42,36,27,.92);color:#F2EEDF;border-radius:22px;padding:22px 28px;font:400 clamp(15px,1.4vw,20px)/1.75 'Noto Serif SC',serif;display:none}
+.notes-panel.show{display:block}
+.slide aside.notes{display:none}
+.edit-hotzone{position:fixed;top:0;left:0;width:80px;height:80px;z-index:10000;cursor:pointer}
+.edit-toggle{position:fixed;top:16px;left:16px;z-index:10001;opacity:0;pointer-events:none;transition:opacity .3s;border:0;border-radius:999px;padding:8px 14px;background:#2A241B;color:#F2EEDF;font:500 14px/1 'Work Sans','PingFang SC',sans-serif;cursor:pointer}
+.edit-toggle.show{opacity:1;pointer-events:auto}
+body.editing .edit-toggle{display:none}
+/* === EDITOR UI (only while editing; never saved into the file) === */
+body.editing [data-edit]{outline:1.5px dashed rgba(200,80,110,.45);outline-offset:5px;cursor:text}
+body.editing [data-edit]:focus{outline:2px solid rgba(200,80,110,.8)}
+body.editing .slide *{transition:none!important}
+body.editing .reveal,body.editing .pop{opacity:1!important}
+#edBar{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:10002;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;
+  background:#2A241B;color:#F2EEDF;border-radius:18px;padding:8px 10px;font:500 14px/1.2 'Work Sans','PingFang SC',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:96vw}
+#edBar button{border:0;border-radius:999px;padding:7px 12px;background:rgba(242,238,223,.14);color:#F2EEDF;font:inherit;cursor:pointer}
+#edBar button:hover{background:rgba(242,238,223,.28)}
+#edBar button:disabled{opacity:.35;cursor:default}
+#edBar .save{background:#E1A4C2;color:#2A241B}
+#edBar .save.dirty{background:#D6DD63}
+#edBar .tag{padding:0 6px;opacity:.75}
+#edBar .msg{padding:0 6px;color:#D6DD63;min-width:4em}
+#edHint{position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:10002;background:rgba(42,36,27,.78);color:#F2EEDF;border-radius:999px;padding:6px 14px;
+  font:400 13px/1.2 'Work Sans','PingFang SC',sans-serif;white-space:nowrap;pointer-events:none}
+#edBox{position:fixed;z-index:10001;border:2px solid #C8506E;border-radius:6px;pointer-events:none;display:none}
+#edBox .grip{position:absolute;pointer-events:auto;background:#C8506E;color:#fff;font:600 12px/1 'Work Sans','PingFang SC',sans-serif;user-select:none;-webkit-user-select:none}
+#edBox .mv{left:-2px;top:-30px;padding:7px 10px;border-radius:8px 8px 8px 0;cursor:move;white-space:nowrap}
+#edBox .rs{right:-11px;bottom:-11px;width:20px;height:20px;border-radius:50%;border:3px solid #fff;cursor:nwse-resize}
+body.ed-dragging,body.ed-dragging *{cursor:move!important;user-select:none!important}
+.edBox2{position:fixed;z-index:10001;border:2px dashed #C8506E;border-radius:6px;pointer-events:none}
+.edGuide{position:fixed;z-index:10003;background:#E0457B;pointer-events:none;display:none}
+.edGuide.x{width:1px;top:0;bottom:0}.edGuide.y{height:1px;left:0;right:0}
+#edBar .grp{display:flex;align-items:center;gap:3px;padding:0 4px;border-left:1px solid rgba(242,238,223,.2)}
+#edBar .grp i{font-style:normal;opacity:.6;padding:0 3px;font-size:12px}
+#edBar .grp button{padding:7px 9px}
+#edBar .del{background:rgba(200,80,110,.55)}
+@media print{.counter,.notes-panel,.edit-hotzone,.edit-toggle,#edBar,#edHint,#edBox,.edBox2,.edGuide{display:none!important}
+  .reveal,.pop{opacity:1!important;transform:none!important}}
+</style>
+</head>
+<body>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<!-- ============ 1 · COVER ============ -->
+<section class="slide s-cover active">
+  
+  <div class="swatches"><i class="blob pink"></i><i class="blob b2 lemon"></i><i class="blob b3 lilac"></i></div>
+  <div class="title" style="width: 990px; translate: -34px -72px;">
+    <h1 class="display reveal d1" data-edit="">Bought to be <em>broken</em></h1>
+    <p class="kicker reveal d2" data-edit="">The crunchy squishy, a wax-shell toy you can only crush once</p>
+  </div>
+  <p class="by reveal d3" data-edit="" style="translate: -34px;">Haoyue Yang<br><span>Critical Thinking in Design</span></p>
+  <div class="blob lemon bl1 pop d2"></div>
+  <div class="blob b3 sage bl2 pop d4"></div>
+  <img class="pic photo pop d3" src="crush.jpg" alt="Two hands crushing an apple-shaped crunchy squishy">
+  <div class="credit" style="translate: 21px 1px;">Image: @Lulu Pop</div>
+  <aside class="notes">最近刷社交媒体时，我被一个古怪的小玩意儿吸引了。这是一种被称为“脆皮捏捏”、一捏就碎的解压玩具，今年在中国社交媒体上火得一塌糊涂，后来也风靡了 TikTok。</aside>
+</section>
+
+<!-- ============ 2 · HOOK ============ -->
+<section class="slide s-hook">
+  
+  <h2 class="h-page reveal d1" data-edit="">Scrolling social media, I was <em>pulled in</em> by a toy that breaks at the first squeeze</h2>
+  <p class="body lede reveal d2" data-edit="">It is called the crunchy squishy. This year it went wildly viral on Chinese social media, and then it took over TikTok too.</p>
+  <div class="blob pink bA pop d3" style="translate: -9px 46px;"><h3 class="h-card" data-edit="">Viral in China</h3><p class="small" data-edit=""><br></p></div>
+  <div class="blob b2 lilac bB pop d5" style="translate: 0px -20px;"><h3 class="h-card" data-edit="">…then TikTok</h3><p class="small" data-edit=""><br></p></div>
+  
+  <aside class="notes">最近刷社交媒体时，我被一个古怪的小玩意儿吸引了。这是一种被称为“脆皮捏捏”、一捏就碎的解压玩具，今年在中国社交媒体上火得一塌糊涂，后来也风靡了 TikTok。</aside>
+</section>
+
+<!-- ============ 3 · ANATOMY ============ -->
+<section class="slide s-anat">
+  <div class="eyebrow" data-edit="">The object</div>
+  <div class="blob b2 blush bg pop d1"></div>
+  <img class="pic photo pop d2" src="lineup.jpg" alt="Crunchy squishies shaped like pineapple buns, cheese sticks and round animals, in frosted bags">
+  <h2 class="h-page reveal d2" data-edit="">A shell made <em>to crack</em></h2>
+  <div class="steps">
+    <div class="step reveal d3" style="translate: 0px -42px;"><span class="num">i.</span><div><h3 data-edit="">A thin, crisp wax shell</h3><p class="small" data-edit="">Press down and it snaps with a clean crack.</p></div></div>
+    <div class="step reveal d4" style="translate: 0px -39px;"><span class="num">ii.</span><div><h3 data-edit="">A soft core</h3><p class="small" data-edit="">Air-dry clay, foam or slime: sandy or watery, it caves in, sometimes with a little surprise inside.</p></div></div>
+    <div class="step reveal d5" style="translate: 0px -38px;"><span class="num">iii.</span><div><h3 data-edit="">Shaped like something sweet</h3><p class="small" data-edit="">Pineapple buns, cakes, cat paws: cute food and animals.</p></div></div>
+  </div>
+  
+  <aside class="notes">它的构造其实很简单：用一层薄脆的蜡壳包裹住超轻粘土、起泡胶或史莱姆。手指按下，硬壳清脆断裂，流沙或水感的内芯随即塌陷，露出里面的惊喜。制作者常把它们塑造成爆浆面包、蛋糕或是猫爪这类可爱的食物、动物元素。</aside>
+</section>
+
+<!-- ============ 4 · OPPOSITE ============ -->
+<section class="slide s-opp">
+  
+  <h2 class="h-page reveal d1" data-edit="" style="translate: 0px -74px;">The opposite of a stress toy: <em>it works only once</em></h2>
+  <div class="blob sage bL pop d2" style="translate: 1px -47px;"><p class="kicker" data-edit="">The usual stress toy</p><h3 class="h-card" data-edit="">“Can’t be squashed, can’t be broken”</h3><p class="body" data-edit="">Squeeze it a thousand times.</p></div>
+  <div class="vs reveal d3" style="translate: 20px;">vs.</div>
+  <div class="blob b2 pink bR pop d4" style="translate: -6px -17px; width: 783px; height: 538px;"><p class="kicker" data-edit="">The crunchy squishy</p><h3 class="h-card" data-edit="">Sold because it can be used <em>only once</em></h3><p class="body" data-edit="">One squeeze, and the shell is gone.</p></div>
+  <p class="kicker note reveal d5" data-edit="">Next to slime, cute shapes are nothing new. The only real difference: one extra crack, and it breaks after a single squeeze.</p>
+  
+  <aside class="notes">与传统那些主打“揉不烂、捏不坏”的解压玩具相反，“脆皮捏捏”的卖点恰恰在于它只能被使用一次。（线索板：和史莱姆比，可爱造型不是它独有的；真正不同的只有多一层手感，和捏一次就坏。）</aside>
+</section>
+
+<!-- ============ 5 · OFF THE SCREEN ============ -->
+<section class="slide s-off">
+  
+  <h2 class="h-page reveal d1" data-edit="" style="translate: 0px -64px;">Handmade online, then it <em>spilled off the screen</em></h2>
+  <p class="body lede reveal d2" data-edit="" style="translate: 0px -40px;">It belongs to no brand. Most are handmade, made at home or traded between users on social media.</p>
+  <div class="row">
+    <div class="blob lemon o1 pop d3" style="translate: 0px -36px;"><span class="num">i.</span><h3 data-edit="">Traded online</h3><p class="small" data-edit="">Made and sold by users on social platforms</p></div>
+    <div class="blob b2 lilac o2 pop d4" style="translate: 15px 28px;"><span class="num">ii.</span><h3 data-edit="">DIY in craft shops</h3><p class="small" data-edit="">Offline handicraft shops in China began offering workshops</p></div>
+    <div class="blob b3 blush o3 pop d5" style="translate: 21px -46px;"><span class="num">iii.</span><h3 data-edit="">Squishies you can eat</h3><p class="small" data-edit="">Bakeries now sell real, edible crunchy squishies. A toy that copied food is copied back by food.</p></div>
+  </div>
+  <img class="pic food pop d6" src="food.jpg" alt="Hands tearing open an edible, food-style crunchy squishy" style="width: 282px; height: 248px; translate: -88px 76px;">
+  <p class="pcred reveal d6" data-edit="" style="translate: -88px 336px;">Image: <span lang="zh">@黑猫厨房</span></p>
+  <aside class="notes">它并不是某个品牌的独有产品，大多只是网友在社交平台交易或自制的手作，走红后却迅速溢出屏幕——国内的线下手工店开始提供DIY服务，甚至连面包店也顺势推出了真正“可以吃的脆皮捏捏”。（线索板例子：DuDu Bakery；小红书“黑猫厨房”的教程 2.6 万赞。）</aside>
+</section>
+
+<!-- ============ 6 · ALMOST A BUYER ============ -->
+<section class="slide s-buy">
+  
+  <h2 class="h-page reveal d1" data-edit="" style="translate: 0px -64px;">I was tempted. From Portugal, <em>here is what it would cost</em></h2>
+  <div class="stats">
+    <div class="blob pink k1 pop d2" style="translate: 0px -77px;"><div class="big" data-edit="">€30</div><p class="body" data-edit="">for five, from the only seller I found, in Spain</p></div>
+    <div class="blob b2 lemon k2 pop d3"><div class="big" data-edit="">2 wk</div><p class="body" data-edit="">of waiting for the post</p></div>
+    <div class="blob b3 sage k3 pop d4" style="translate: 0px -77px;"><div class="big" data-edit="">1 crush</div><p class="body" data-edit="">a few seconds of joy, then a pile of waste</p></div>
+  </div>
+  <p class="kicker end reveal d5" data-edit="">So I quietly let it go. But what was on the screen still made me curious.</p>
+  
+  <aside class="notes">我没能抵挡住诱惑，动了买一个试试的念头，然而身在葡萄牙的我翻遍了社交媒体和购物网站，最终只找到一位住在西班牙的华人卖家。五个30欧，等上两个星期，换来几秒钟的快乐，随后便是一堆垃圾。我想了想，默默打消了这个念头。但屏幕里的画面依然让人好奇。</aside>
+</section>
+
+<!-- ============ 7 · TWO REACTIONS ============ -->
+<section class="slide s-react">
+  <div class="eyebrow" data-edit="">Two reactions</div>
+  <h2 class="h-page reveal d1" data-edit="">Joy, or <em>a lump of waste?</em></h2>
+  <div class="blob lemon q q1 pop d2"><div class="mark">“</div><blockquote data-edit="">It’s my money, I’ll spend it how I like. I’m happy to pay for joy.</blockquote><p class="attr" data-edit="">A player, in Rednote comments</p></div>
+  <div class="blob b2 blush q q2 pop d4"><div class="mark">“</div><blockquote data-edit="">¥20–30 (€3–4) for a mess of wax and slime. Not worth it, and not relaxing either.</blockquote><p class="attr" data-edit="">A Rednote post with 5,000+ likes</p></div>
+  
+  <aside class="notes">围绕这件一次性玩具，社交平台上迅速出现了两极反应。有人迷恋指尖压碎蜡壳那瞬间的干脆，一位玩家在小红书评论区写道：“我的钱想怎么花就怎么花，我愿意花钱买快乐。”但一篇获得五千多赞的帖子则抱怨，花二三十元（约3-4欧）买一个，换来的却是一团蜡渣与史莱姆混在一起的垃圾，既不划算，也谈不上解压。</aside>
+</section>
+
+<!-- ============ 8 · WORRIES ============ -->
+<section class="slide s-worry">
+  
+  <h2 class="h-page reveal d1" data-edit="" style="translate: 0px -54px;">What the <em>critics</em> point out</h2>
+  <p class="body lede reveal d2" data-edit="" style="translate: 0px 40px;">The loudest complaints did not come from outsiders, but from people who have played with slime for years.</p>
+  <div class="grid">
+    <div class="w pink pop d2" style="translate: 0px -54px;"><span class="num">i.</span><h3 data-edit="">Looks too much like food</h3><p class="small" data-edit="">Children or older people could mistake it for a real snack. Many sellers add no “not edible” label.</p></div>
+    <div class="w lemon pop d3" style="translate: 0px -54px;"><span class="num">ii.</span><h3 data-edit="">Hunger marketing</h3><p class="small" data-edit="">Live-stream sales release a dozen or so spots at a time. Buyers spend far more time than they get back.</p></div>
+    <div class="w lilac pop d4" style="translate: 0px -23px;"><span class="num">iii.</span><h3 data-edit="">A pricing trap</h3><p class="small" data-edit="">Cheap, and makers lose out. Expensive, and buyers balk at paying for something used once.</p></div>
+    <div class="w sage pop d5" style="translate: 0px -23px;"><span class="num">iv.</span><h3 data-edit="">Waste, and sticky hands</h3><p class="small" data-edit="">The crack is often disappointing. What remains is a mess. Pretty ones hide in frosted bags.</p></div>
+  </div>
+  <p class="src reveal d6" data-edit="" style="translate: 0px -23px;">Rednote post by 兰耶耶, 13 Nov: 5,000+ likes, 600+ comments</p>
+  
+  <aside class="notes">逼真的点心造型还带来了额外担忧——有评论指出，这很容易让孩子或老人误当成真食物吃下去。（线索板：直播间“抢麦序”饥饿营销；定价两难；一碰就碎、变成一坨垃圾还脏手；玩了六七年史莱姆的老玩家觉得“真不值”，好看的捏捏装进雾蒙蒙的袋子“浪费了颜值”。来源：小红书“兰耶耶”11 月 13 日帖子。）</aside>
+</section>
+
+<!-- ============ 9 · ONE-OFF, COMPARED ============ -->
+<section class="slide s-once">
+  <div class="eyebrow" data-edit="">So why buy it at all?</div>
+  <h2 class="h-page reveal d1" data-edit="">Fireworks and films are over quickly too. <em>But they leave something behind</em></h2>
+  <div class="lane l1 reveal d2" style="width: 425px; translate: 0px 21px;">
+    <div class="lab"><h3 data-edit="" style="translate: 0px 25px;">Fireworks, a film</h3></div>
+    <div class="track">
+      <div class="blob lilac tb pop d3" style="left: 0px; width: 373px; height: 200px; translate: 10px -68px;"><h3 data-edit="">An occasion</h3><p class="body" data-edit="">New Year, a night out</p></div>
+      <div class="blob b2 lilac tb pop d4" style="left: 400px; width: 330px; height: 200px; translate: 36px -45px;"><h3 data-edit="">The show</h3><p class="body" data-edit="">minutes to hours</p></div>
+      <div class="blob b3 lemon tb pop d5" style="left: 800px; width: 372px; height: 200px; translate: 33px -68px;"><h3 data-edit="">A memory</h3><p class="body" data-edit="">you keep it</p></div>
+    </div>
+  </div>
+  <div class="lane l2 reveal d4" style="width: 425px; translate: 0px 28px;">
+    <div class="lab"><h3 data-edit="" style="translate: 0px 11px;">A crunchy squishy</h3></div>
+    <div class="track">
+      <div class="blob pink tb pop d5" style="left: 0px; width: 310px; height: 180px; translate: 73px -79px;"><h3 data-edit="">One squeeze</h3></div>
+      <div class="blob b2 pink tb pop d6" style="left: 330px; width: 282px; height: 180px; translate: 137px -79px;"><h3 data-edit="">A few seconds</h3></div>
+      <div class="tb reveal d6" style="left: 660px; width: 540px; translate: 89px -10px;"><h3 data-edit=""><em>…and then, gone?</em></h3></div>
+    </div>
+  </div>
+  
+  <aside class="notes">同样是一次性体验，烟花和电影总发生在特定的场合，会留下难忘的回忆。脆皮捏捏却不需要任何场合，随手一捏，几秒钟就结束了。既然如此，为什么还有这么多人愿意买它？</aside>
+</section>
+
+<!-- ============ 10 · DESIGNED FOR THE LENS ============ -->
+<section class="slide s-lens">
+  <div class="eyebrow" data-edit="">The meaning is on the screen</div>
+  <h2 class="h-page reveal d1" data-edit="">Crushed, filmed, <em>posted</em></h2>
+  <p class="body lede reveal d2" data-edit="" style="translate: 0px -23px;">People record the crush and share it. The recording fills in the meaning. And looking back at its design, every part suits a camera.</p>
+  <div class="feats">
+    <div class="f pink pop d3" style="translate: 0px -16px;"><span class="num">i.</span><h3 data-edit="">A cute shape</h3><p class="small" data-edit="">Food and animals that look good in a frame</p></div>
+    <div class="f lemon pop d4" style="translate: 0px -16px;"><span class="num">ii.</span><h3 data-edit="">A crisp crack</h3><p class="small" data-edit="">A sound that reads as “crispy” through a phone speaker</p></div>
+    <div class="f lilac pop d5" style="translate: 0px -16px;"><span class="num">iii.</span><h3 data-edit="">The core revealed</h3><p class="small" data-edit="">As fingers press, the inside slowly shows</p></div>
+  </div>
+  <div class="blob b4 sage bg pop d2" style="translate: 53px 10px;"></div>
+  <div class="rec reveal d4"><i></i>rec 00:03</div>
+  <img class="pic paw pop d5" src="paw.jpg" alt="A crunchy squishy shaped like a white cat paw, squeezed in its bag" style="translate: 29px -10px; width: 269px; height: 270px;">
+  <img class="pic sack pop d6" src="sack.jpg" alt="A crunchy squishy shaped like a smiling coffee sack filled with beans" style="translate: 0px -13px;">
+  <p class="pcred reveal d6" data-edit="" style="translate: 125px -79px;">Images: <span lang="zh">@胖虎不是虎</span> <br><span lang="zh">@我想吃好吃的</span></p>
+  <p class="src reveal d6" data-edit="">On crunch sounds and perceived crispness: Zampini &amp; Spence (2004), Journal of Sensory Studies</p>
+  
+  <aside class="notes">答案也许在屏幕上：人们把捏碎的过程拍下来、发出去，用记录填补它的意义。回头再看它的设计，讨喜的造型、清脆的碎裂声与配合手部动作伴随揉捏露出的内芯，都格外适合被镜头记录。（线索板文献：Zampini &amp; Spence 2004，咀嚼声越脆，人越觉得薯片脆、新鲜。）</aside>
+</section>
+
+<!-- ============ 11 · FRAGILE / DURABLE ============ -->
+<section class="slide s-trav">
+  <div class="eyebrow" data-edit="">Fragile object, durable video</div>
+  <h2 class="h-page reveal d1" data-edit="" style="translate: 0px -15px;">The toy can barely survive the post. <em>The video travels the world</em></h2>
+  <div class="blob blush bS pop d2" style="translate: -30px;"><span class="num" data-edit="">1</span><p class="body" data-edit="">object, too fragile for a long-distance parcel</p></div>
+  <div class="world" style="translate: -6px;">
+    <div class="blob b2 pink big pop d3" style="translate: -8px;"><h3 class="h-card" data-edit="">the crushing video</h3><p class="body" data-edit="">shared again and again</p></div>
+    <div class="blob b3 lemon pop d4" style="left: 20px; top: 40px; width: 220px; height: 190px; translate: -33px -23px;"><p class="small" data-edit="">Rednote</p></div>
+    <div class="blob b4 lilac pop d5" style="left:840px;top:0;width:200px;height:180px"><p class="small" data-edit="">TikTok</p></div>
+    <div class="blob sage pop d5" style="left: 60px; top: 380px; width: 168px; height: 207px; translate: -73px -47px;"><p class="small" data-edit="">Instagram</p></div>
+    <div class="blob b2 blush pop d6" style="left: 820px; top: 380px; width: 199px; height: 170px; translate: 10px -30px;"><p class="small" data-edit="">your screen</p></div>
+  </div>
+  
+  <aside class="notes">它本身很脆，连长途快递都很难熬过，捏碎它的视频却能传遍全世界。</aside>
+</section>
+
+<!-- ============ 12 · CONFESSION ============ -->
+<section class="slide s-conf">
+  <div class="eyebrow" data-edit="">A confession</div>
+  <div class="big reveal d1"><h2 data-edit="">I have never touched one, yet I feel I <em>know what crushing it is like</em></h2></div>
+  <p class="kicker sub reveal d3" data-edit="">So do most people watching. Someone always crushes it for us, and films it.</p>
+  <div class="blob lemon hand pop d2"></div>
+  <img class="pic cat pop d3" src="cat.jpg" alt="A pet cat pressing its paw into a crunchy squishy while its owner films">
+  <p class="pcred reveal d5" data-edit="" style="translate: 201px -45px;">Image: <span lang="zh">@河卜卜<br>的momo酱</span></p>
+  <div class="blob b3 pink hand2 pop d4"></div>
+  
+  <aside class="notes">我从来没摸过它，却好像已经知道捏碎它是什么感觉了，屏幕前的绝大多数人大概也是如此。因为总有人替我们把它捏碎，再拍下来。</aside>
+</section>
+
+<!-- ============ 13 · CLOSER ============ -->
+<section class="slide s-close">
+  <div class="eyebrow" data-edit="">Reporting from 2026</div>
+  <h2 class="reveal d1" data-edit="">In 2026, some things are bought not to be owned, but to be <em>destroyed on camera</em></h2>
+  <p class="thanks reveal d3" data-edit="">Thank you.&nbsp;</p>
+  <div class="blob glass c1 pop d2"></div>
+  <div class="blob b2 lemon c2 pop d3"></div>
+  <div class="blob b3 lilac c3 pop d4"></div>
+  <p class="refs reveal d4" data-edit="">Images: @Lulu Pop and Rednote sellers · Quotes: Rednote comments and a post by 兰耶耶 (13 Nov) · Zampini, M. &amp; Spence, C. (2004) The role of auditory cues in modulating the perceived crispness and staleness of potato chips. Journal of Sensory Studies, 19(5).</p>
+  <div class="foot"><span>Haoyue Yang</span><span>Critical Thinking in Design</span></div>
+  <aside class="notes">或许在 2026 年，有些东西被买来不是为了拥有，而是为了在镜头前毁掉它。</aside>
+</section>
+
+</main>
+</div>
+
+<div class="counter" id="counter"></div>
+<div class="sound-hint" id="soundHint"></div>
+<div class="notes-panel" id="notesPanel">它并不是某个品牌的独有产品，大多只是网友在社交平台交易或自制的手作，走红后却迅速溢出屏幕——国内的线下手工店开始提供DIY服务，甚至连面包店也顺势推出了真正“可以吃的脆皮捏捏”。（线索板例子：DuDu Bakery；小红书“黑猫厨房”的教程 2.6 万赞。）</div>
+<div class="edit-hotzone"></div>
+<button class="edit-toggle" id="editToggle" title="编辑（E）">编辑 · E</button>
+
+<script>
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   Keys: ← → Space PgUp/PgDn Home/End · N = Chinese notes · E = edit
+   =========================================== */
+class SlidePresentation{
+  constructor(){
+    this.slides=[...document.querySelectorAll('.slide')];
+    this.stage=document.getElementById('deckStage');
+    this.counter=document.getElementById('counter');
+    this.notes=document.getElementById('notesPanel');
+    this.i=0;this.lock=false;
+    this.scale();addEventListener('resize',()=>this.scale());
+    this.keys();this.touch();this.wheel();this.squish();
+    const h=parseInt(location.hash.slice(1));this.show(isNaN(h)?0:h-1);
+  }
+  scale(){const f=Math.min(innerWidth/1920,innerHeight/1080);
+    this.stage.style.transform=`translate(${(innerWidth-1920*f)/2}px,${(innerHeight-1080*f)/2}px) scale(${f})`;}
+  show(n){
+    this.i=Math.max(0,Math.min(n,this.slides.length-1));
+    this.slides.forEach((s,k)=>{if(k!==this.i&&s.classList.contains('active'))Crush.reset(s);s.classList.toggle('active',k===this.i);s.classList.toggle('visible',k===this.i);});
+    this.counter.textContent=`${this.i+1} / ${this.slides.length}`;
+    const a=this.slides[this.i].querySelector('aside.notes');this.notes.textContent=a?a.textContent:'';
+    history.replaceState(null,'','#'+(this.i+1));
+  }
+  next(){this.show(this.i+1)} prev(){this.show(this.i-1)}
+  keys(){addEventListener('keydown',e=>{
+    if(document.body.classList.contains('editing')&&e.target.isContentEditable)return;
+    if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();this.next();}
+    else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();this.prev();}
+    else if(e.key==='Home')this.show(0); else if(e.key==='End')this.show(this.slides.length-1);
+    else if(e.key==='n'||e.key==='N')this.notes.classList.toggle('show');
+    else if(e.key==='m'||e.key==='M'){Crush.muted=!Crush.muted;document.getElementById('soundHint').textContent=Crush.muted?'sound off · M':'';}
+  });}
+  touch(){let x=null;addEventListener('touchstart',e=>x=e.touches[0].clientX,{passive:true});
+    addEventListener('touchend',e=>{if(x===null)return;const d=e.changedTouches[0].clientX-x;if(Math.abs(d)>50)d<0?this.next():this.prev();x=null;});}
+  wheel(){addEventListener('wheel',e=>{if(this.lock||Math.abs(e.deltaY)<20)return;this.lock=true;e.deltaY>0?this.next():this.prev();setTimeout(()=>this.lock=false,700);},{passive:true});}
+  /* Click a blob: bounce → crack → shatter → filling. Photos only bounce. */
+  squish(){document.addEventListener('click',e=>{
+    if(document.body.classList.contains('editing'))return;
+    const pic=e.target.closest('.pic');
+    if(pic){pic.animate([{scale:'1 1'},{scale:'1.08 .9'},{scale:'.97 1.04'},{scale:'1 1'}],{duration:520,easing:'ease-out'});return;}
+    const b=e.target.closest('.blob');if(!b||b.dataset.busy)return;
+    b.classList.contains('cracked')?Crush.seal(b):Crush.crack(b,e);
+  });}
+}
+
+/* ===========================================
+   CRUSH ENGINE
+   =========================================== */
+const Crush={
+  muted:false,ctx:null,
+  rnd:(a,b)=>a+Math.random()*(b-a),
+  reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,
+  /* local click point inside the blob, in % of its box */
+  point(b,e){const r=b.getBoundingClientRect();
+    if(!e||!r.width)return{x:50,y:50};
+    return{x:Math.min(80,Math.max(20,(e.clientX-r.left)/r.width*100)),y:Math.min(80,Math.max(20,(e.clientY-r.top)/r.height*100))};},
+  /* star-shaped crack from the press point: wedges, each split into an inner and outer piece */
+  pieces(c){
+    const n=Math.round(this.rnd(7,10)),A=[],out=[],lines=[];
+    let a0=this.rnd(0,Math.PI*2);
+    for(let i=0;i<n;i++)A.push(a0+i*Math.PI*2/n+this.rnd(-.18,.18));
+    const P=(a,r)=>[c.x+Math.cos(a)*r,c.y+Math.sin(a)*r];
+    const mids=A.map(a=>({a,r:this.rnd(18,30),j:this.rnd(-.12,.12)}));
+    for(let i=0;i<n;i++){
+      const m1=mids[i],m2=mids[(i+1)%n];let a1=A[i],a2=A[(i+1)%n];if(a2<a1)a2+=Math.PI*2;
+      const am=(a1+a2)/2,i1=P(a1+m1.j,m1.r),i2=P(a2+m2.j,m2.r),im=P(am,(m1.r+m2.r)/2+this.rnd(-4,4));
+      out.push({poly:[[c.x,c.y],i1,im,i2],ang:am,inner:true});
+      out.push({poly:[i1,P(a1,160),P(am+this.rnd(-.1,.1),160),P(a2,160),i2,im],ang:am,inner:false});
+      lines.push([[c.x,c.y],i1,P(a1+this.rnd(-.08,.08),(m1.r+60)),P(a1,160)]);
+    }
+    return{out,lines};
+  },
+  poly(p){return 'polygon('+p.map(([x,y])=>`${x.toFixed(1)}% ${y.toFixed(1)}%`).join(',')+')';},
+  /* tiny synthesized crunch: two noise bursts, high-passed */
+  sound(kind){
+    if(this.muted)return;
+    try{this.ctx=this.ctx||new (window.AudioContext||window.webkitAudioContext)();const ctx=this.ctx,t=ctx.currentTime;
+      const burst=(at,dur,freq,gain)=>{const len=Math.floor(ctx.sampleRate*dur),buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+        for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+        const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();
+        s.buffer=buf;f.type='highpass';f.frequency.value=freq;g.gain.value=gain;s.connect(f).connect(g).connect(ctx.destination);s.start(t+at);};
+      if(kind==='crack'){burst(0,.05,2600,.55);burst(.035,.04,1800,.4);burst(.09,.07,1200,.25);}
+      else{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(320,t);o.frequency.exponentialRampToValueAtTime(140,t+.12);
+        g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.16);}
+    }catch(err){}
+  },
+  crack(b,e){
+    if(this.reduced){b.classList.add('cracked');return;}
+    b.dataset.busy=1;
+    const c=this.point(b,e),{out,lines}=this.pieces(c),W=b.offsetWidth,H=b.offsetHeight;
+    /* 1 · press down and bounce */
+    b.animate([{scale:'1 1'},{scale:'1.12 .86',offset:.35},{scale:'1.12 .86',offset:.5},{scale:'.95 1.06',offset:.78},{scale:'1 1'}],{duration:520,easing:'cubic-bezier(.3,.7,.4,1)'});
+    /* 2 · crack lines race out from the press point */
+    const ck=document.createElement('div');ck.className='cracks';
+    ck.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none">'+lines.map(l=>`<path vector-effect="non-scaling-stroke" d="M${l.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join(' L')}"/>`).join('')+'</svg>';
+    /* 3 · shell shards (each keeps the blob's curved outline via border-radius) */
+    const shards=out.map(o=>{const d=document.createElement('div');d.className='shard';d.style.clipPath=this.poly(o.poly);b.appendChild(d);return{d,o};});
+    b.appendChild(ck);
+    ck.querySelectorAll('path').forEach(p=>{const L=400;p.style.strokeDasharray=L;p.animate([{strokeDashoffset:L},{strokeDashoffset:0}],{duration:150,delay:150,fill:'both',easing:'ease-out'});});
+    setTimeout(()=>{
+      this.sound('crack');
+      b.classList.add('cracked');ck.remove();
+      shards.forEach(({d,o})=>{
+        if(!o.inner&&Math.random()<.5){ /* this piece of shell stays on, just loosened */
+          d.classList.add('stay');
+          d.animate([{transform:'none'},{transform:`translate(${Math.cos(o.ang)*this.rnd(4,12)}px,${Math.sin(o.ang)*this.rnd(4,12)+this.rnd(2,8)}px) rotate(${this.rnd(-4,4)}deg)`}],
+            {duration:380,easing:'cubic-bezier(.34,1.56,.64,1)',fill:'forwards'});
+          return;}
+        const dist=o.inner?this.rnd(40,90):this.rnd(70,170),dx=Math.cos(o.ang)*dist,dy=Math.sin(o.ang)*dist,fall=this.rnd(140,260),rot=this.rnd(-50,50);
+        d.animate([{transform:'translate(0,0) rotate(0)',opacity:1},
+          {transform:`translate(${dx*.6}px,${dy*.6-20}px) rotate(${rot*.4}deg)`,opacity:1,offset:.3},
+          {transform:`translate(${dx}px,${dy+fall}px) rotate(${rot}deg) scale(.8)`,opacity:0}],
+          {duration:this.rnd(650,950),easing:'cubic-bezier(.2,.6,.5,1)',fill:'forwards'}).onfinish=()=>d.remove();
+      });
+      /* crumbs */
+      const cx=c.x/100*W,cy=c.y/100*H;
+      for(let i=0;i<16;i++){const k=document.createElement('i');k.className='crumb';const sz=this.rnd(6,15);
+        k.style.cssText=`width:${sz}px;height:${sz*this.rnd(.6,1)}px;left:${cx}px;top:${cy}px`;b.appendChild(k);
+        const a=this.rnd(0,Math.PI*2),r=this.rnd(60,Math.max(W,H)*.6);
+        k.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r*.6-40}px) rotate(${this.rnd(-200,200)}deg)`,opacity:1,offset:.4},
+          {transform:`translate(${Math.cos(a)*r*1.15}px,${Math.sin(a)*r*.6+this.rnd(120,240)}px) rotate(${this.rnd(-360,360)}deg)`,opacity:0}],
+          {duration:this.rnd(700,1100),easing:'cubic-bezier(.2,.6,.5,1)',fill:'forwards'}).onfinish=()=>k.remove();}
+      /* 4 · the soft core slumps and wobbles */
+      b.animate([{scale:'1 1'},{scale:'1.05 .95'},{scale:'.98 1.02'},{scale:'1.01 .99'},{scale:'1 1'}],{duration:900,delay:60,easing:'ease-out'});
+      setTimeout(()=>delete b.dataset.busy,700);
+    },300);
+  },
+  /* re-seal: shards fly back in and the shell closes */
+  seal(b){
+    if(this.reduced){b.classList.remove('cracked');return;}
+    b.dataset.busy=1;this.sound('seal');
+    const stay=[...b.querySelectorAll('.shard.stay')];
+    const{out}=this.pieces({x:50,y:50});
+    const shards=out.map(o=>{const d=document.createElement('div');d.className='shard';d.style.clipPath=this.poly(o.poly);b.appendChild(d);
+      const dist=this.rnd(80,160);
+      d.animate([{transform:`translate(${Math.cos(o.ang)*dist}px,${Math.sin(o.ang)*dist}px) rotate(${this.rnd(-40,40)}deg)`,opacity:0},{transform:'none',opacity:1}],
+        {duration:this.rnd(380,520),easing:'cubic-bezier(.34,1.4,.64,1)',fill:'forwards'});return d;});
+    setTimeout(()=>{b.classList.remove('cracked');shards.concat(stay).forEach(d=>d.remove());
+      b.animate([{scale:'1 1'},{scale:'.94 1.06'},{scale:'1.02 .98'},{scale:'1 1'}],{duration:420,easing:'ease-out'});
+      delete b.dataset.busy;},540);
+  },
+  /* leaving a slide re-seals everything on it, so the deck is clean when you come back */
+  reset(slide){slide.querySelectorAll('.blob.cracked').forEach(b=>{b.classList.remove('cracked');b.querySelectorAll('.shard,.crumb').forEach(d=>d.remove());});}
+};
+const deck=new SlidePresentation();
+
+/* ===========================================
+   EDITOR (press E, or open through 编辑幻灯片.command)
+   · click any text to change it
+   · drag an element (or its pink handle) to move it; arrow keys nudge
+   · the round dot at bottom-right resizes; A− / A+ change text size
+   · 保存 / Cmd+S writes straight back into index.html (backups kept)
+   =========================================== */
+const editor={
+  isActive:false,sels:[],undoStack:[],dirty:false,
+  server:location.protocol.startsWith('http')&&location.port==='8940',
+  BOX:'.blob,.pic,.w,.f,.step,.tb,.card',
+  SNAP:7, /* snap distance, in slide pixels */
+  stage:document.getElementById('deckStage'),
+  get sel(){return this.sels[this.sels.length-1]||null;},
+  f(){return this.stage.getBoundingClientRect().width/1920;},
+  build(){
+    const bar=document.createElement('div');bar.id='edBar';
+    bar.innerHTML=`<span class="tag">编辑中</span>
+      <span class="grp"><button data-a="smaller" title="选中的字变小">A−</button><button data-a="bigger" title="选中的字变大">A+</button></span>
+      <span class="grp"><i>横</i><button data-a="alL" title="左对齐（只选一个时：贴页面左边距）">左</button><button data-a="alC" title="水平居中（只选一个时：放到页面正中）">中</button><button data-a="alR" title="右对齐（只选一个时：贴页面右边距）">右</button></span>
+      <span class="grp"><i>竖</i><button data-a="alT" title="顶对齐">上</button><button data-a="alM" title="垂直居中（只选一个时：页面上下居中）">中</button><button data-a="alB" title="底对齐">下</button></span>
+      <span class="grp"><i>等距</i><button data-a="disH" title="横向等距（选 3 个以上）">横</button><button data-a="disV" title="纵向等距（选 3 个以上）">竖</button></span>
+      <span class="grp"><button data-a="reset" title="回到原来的位置和大小">复位</button><button data-a="del" class="del" title="删除（Delete 键）">删除</button><button data-a="undo" title="撤销（Cmd+Z）">撤销</button></span>
+      <span class="grp"><button data-a="save" class="save" title="保存到 index.html（Cmd+S）">保存</button><button data-a="exit" title="退出编辑（E）">退出</button></span><span class="msg" id="edMsg"></span>`;
+    const hint=document.createElement('div');hint.id='edHint';
+    hint.textContent='点字直接改 · 拖动元素（文字用粉色把手）会自动吸附对齐，按住 Option 不吸附 · Shift+点击 多选 · 方向键微调 · Delete 删除';
+    const box=document.createElement('div');box.id='edBox';
+    box.innerHTML='<div class="grip mv">✥ 拖动</div><div class="grip rs" title="拖动改大小"></div>';
+    const gx=document.createElement('div');gx.className='edGuide x';const gy=document.createElement('div');gy.className='edGuide y';
+    document.body.append(bar,hint,box,gx,gy);
+    bar.addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.a;if(a)this[a]();});
+    bar.addEventListener('mousedown',e=>e.preventDefault()); /* keep text caret where it was */
+    box.querySelector('.mv').addEventListener('pointerdown',e=>{if(this.sel)this.startDrag(e,'move');});
+    box.querySelector('.rs').addEventListener('pointerdown',e=>{if(this.sel)this.startDrag(e,'size');});
+    Object.assign(this,{bar,hint,box,gx,gy,msgEl:bar.querySelector('#edMsg'),extra:[]});
+  },
+  toggleEditMode(){this.isActive?this.exit():this.enter();},
+  enter(){
+    if(!this.bar)this.build();
+    this.isActive=true;document.body.classList.add('editing');
+    this.bar.style.display=this.hint.style.display='';
+    document.querySelectorAll('[data-edit]').forEach(el=>{el.contentEditable='true';el.spellcheck=false;});
+    document.querySelectorAll('.blob.cracked').forEach(b=>{b.classList.remove('cracked');b.querySelectorAll('.shard,.crumb').forEach(d=>d.remove());});
+    if(!this.server){this.msg('只能下载副本');this.hint.textContent='现在不能直接保存：请双击文件夹里的「编辑幻灯片.command」再改。按 Cmd+S 会下载一份副本。';}
+    this.loop();
+  },
+  exit(){
+    this.isActive=false;document.body.classList.remove('editing');this.select(null);this.guides();
+    document.querySelectorAll('[contenteditable]').forEach(el=>el.removeAttribute('contenteditable'));
+    if(this.bar)this.bar.style.display=this.hint.style.display='none';
+    if(document.activeElement)document.activeElement.blur();
+  },
+  /* ----- selection ----- */
+  slide(){return document.querySelector('.slide.active');},
+  pick(t){
+    const slide=t.closest('.slide');if(!slide||!slide.classList.contains('active'))return null;
+    let el=t.closest(this.BOX);
+    if(el&&slide.contains(el))return el;
+    el=t;while(el&&el.parentElement&&el.parentElement!==slide)el=el.parentElement;
+    if(!el||el===slide||el.tagName==='ASIDE')return null;
+    /* a group that holds other boxes (e.g. a timeline lane): pick the clicked text itself */
+    const txt=t.closest('[data-edit]');
+    if(txt&&txt!==el&&el.querySelector(this.BOX))return txt;
+    return el;
+  },
+  select(el,add){
+    if(!add)this.sels=el?[el]:[];
+    else if(el){const k=this.sels.indexOf(el);k>=0?this.sels.splice(k,1):this.sels.push(el);}
+    /* never keep both a group and something inside it */
+    this.sels=this.sels.filter((a,i,arr)=>!arr.some((b,j)=>j!==i&&b.contains(a)&&b!==a));
+    if(!this.box)return;
+    this.box.style.display=this.sel?'block':'none';
+    this.box.querySelectorAll('.grip').forEach(g=>g.style.display=this.sels.length>1?'none':'');
+    this.extra.forEach(d=>d.remove());
+    this.extra=this.sels.slice(0,-1).map(()=>{const d=document.createElement('div');d.className='edBox2';document.body.appendChild(d);return d;});
+    this.place();
+  },
+  frame(d,el){const r=el.getBoundingClientRect();Object.assign(d.style,{left:r.left-4+'px',top:r.top-4+'px',width:r.width+8+'px',height:r.height+8+'px'});},
+  place(){if(this.sel)this.frame(this.box,this.sel);this.sels.slice(0,-1).forEach((el,i)=>this.extra[i]&&this.frame(this.extra[i],el));},
+  loop(){if(!this.isActive)return;this.place();this.hint.style.top=this.bar.getBoundingClientRect().bottom+6+'px';requestAnimationFrame(()=>this.loop());},
+  /* rectangle of an element in slide coordinates (1920×1080) */
+  rect(el){const f=this.f(),sr=this.stage.getBoundingClientRect(),r=el.getBoundingClientRect();
+    const x=(r.left-sr.left)/f,y=(r.top-sr.top)/f,w=r.width/f,h=r.height/f;return{x,y,w,h,r:x+w,b:y+h,cx:x+w/2,cy:y+h/2};},
+  union(els){const rs=els.map(e=>this.rect(e));const x=Math.min(...rs.map(r=>r.x)),y=Math.min(...rs.map(r=>r.y)),r=Math.max(...rs.map(r=>r.r)),b=Math.max(...rs.map(r=>r.b));
+    return{x,y,r,b,w:r-x,h:b-y,cx:(x+r)/2,cy:(y+b)/2};},
+  /* ----- undo: style snapshots, or a deletion ----- */
+  snap(els){els=[].concat(els);const rec=[];els.forEach(el=>[el,...el.querySelectorAll('*')].forEach(n=>rec.push([n,n.getAttribute('style')])));
+    this.undoStack.push({styles:rec});if(this.undoStack.length>100)this.undoStack.shift();this.mark();},
+  undo(){const s=this.undoStack.pop();if(!s){this.msg('没有可撤销的了');return;}
+    if(s.removed){s.removed.slice().reverse().forEach(({el,parent,next})=>parent.insertBefore(el,next&&next.parentNode===parent?next:null));this.select(null);s.removed.forEach(({el})=>this.select(el,true));}
+    else s.styles.forEach(([n,st])=>st==null?n.removeAttribute('style'):n.setAttribute('style',st));
+    this.mark();this.msg('已撤销');},
+  mark(){this.dirty=true;this.bar&&this.bar.querySelector('.save').classList.add('dirty');},
+  msg(t){if(!this.msgEl)return;this.msgEl.textContent=t;clearTimeout(this._mt);if(t)this._mt=setTimeout(()=>this.msgEl.textContent='',2600);},
+  need(n=1){if(this.sels.length<n){this.msg(n>1?`请先 Shift+点击 选 ${n} 个以上`:'先点选一个元素');return false;}return true;},
+  /* ----- move helpers ----- */
+  tr(el){const v=(el.style.translate||'0px 0px').split(/\s+/).map(parseFloat);return[v[0]||0,v[1]||0];},
+  shift(el,dx,dy){const[tx,ty]=this.tr(el);el.style.translate=`${Math.round(tx+dx)}px ${Math.round(ty+dy)}px`;},
+  /* snap lines: other elements' edges and centres, plus the page margins and centre */
+  targets(){
+    const slide=this.slide(),xs=[80,960,1840],ys=[540];
+    const cands=[...slide.querySelectorAll(this.BOX),...slide.children].filter(el=>el.tagName!=='ASIDE'&&el.getClientRects().length&&
+      !this.sels.some(s=>s===el||s.contains(el)||el.contains(s)));
+    cands.forEach(el=>{const r=this.rect(el);if(r.w<4||r.w>1900)return;xs.push(r.x,r.cx,r.r);ys.push(r.y,r.cy,r.b);});
+    return{xs,ys};
+  },
+  near(vals,lines){let best=null;vals.forEach(v=>lines.forEach(l=>{const d=l-v;if(Math.abs(d)<=this.SNAP&&(!best||Math.abs(d)<Math.abs(best.d)))best={d,l};}));return best;},
+  guides(gx,gy){const f=this.f(),sr=this.stage.getBoundingClientRect();
+    if(!this.gx)return;
+    this.gx.style.display=gx==null?'none':'block';if(gx!=null)this.gx.style.left=sr.left+gx*f+'px';
+    this.gy.style.display=gy==null?'none':'block';if(gy!=null)this.gy.style.top=sr.top+gy*f+'px';},
+  startDrag(e,mode){
+    e.preventDefault();e.stopPropagation();
+    const els=mode==='move'?this.sels.slice():[this.sel],el=this.sel,f=this.f(),x0=e.clientX,y0=e.clientY;
+    const start=els.map(n=>this.tr(n)),w0=el.offsetWidth,h0=el.offsetHeight,u0=this.union(els);
+    const isBox=el.matches(this.BOX);
+    const T=this.targets();
+    let moved=false;document.body.classList.add('ed-dragging');
+    const mv=ev=>{
+      let dx=(ev.clientX-x0)/f,dy=(ev.clientY-y0)/f;
+      if(!moved){if(Math.hypot(dx,dy)<3)return;moved=true;this.snap(els);}
+      let gx=null,gy=null;
+      if(mode==='move'){
+        if(!ev.altKey){
+          const sx=this.near([u0.x+dx,u0.cx+dx,u0.r+dx],T.xs),sy=this.near([u0.y+dy,u0.cy+dy,u0.b+dy],T.ys);
+          if(sx){dx+=sx.d;gx=sx.l;} if(sy){dy+=sy.d;gy=sy.l;}
+        }
+        els.forEach((n,k)=>n.style.translate=`${Math.round(start[k][0]+dx)}px ${Math.round(start[k][1]+dy)}px`);
+      }else{
+        let w=w0+dx,h=ev.shiftKey?(w0+dx)*h0/w0:h0+dy;
+        if(!ev.altKey){const sx=this.near([u0.x+w],T.xs);if(sx){w+=sx.d;gx=sx.l;}
+          if(isBox&&!ev.shiftKey){const sy=this.near([u0.y+h],T.ys);if(sy){h+=sy.d;gy=sy.l;}}}
+        el.style.width=Math.max(60,Math.round(w))+'px';if(isBox)el.style.height=Math.max(60,Math.round(h))+'px';
+      }
+      this.guides(gx,gy);
+    };
+    const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);document.body.classList.remove('ed-dragging');this.guides();};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up);
+  },
+  nudge(dx,dy){this.snap(this.sels);this.sels.forEach(n=>this.shift(n,dx,dy));},
+  /* ----- align & distribute ----- */
+  align(side){
+    if(!this.need())return;const one=this.sels.length===1;
+    const U=one?{x:80,r:1840,cx:960,y:150,b:960,cy:540}:this.union(this.sels);
+    this.snap(this.sels);
+    this.sels.forEach(n=>{const r=this.rect(n);const d={L:[U.x-r.x,0],C:[U.cx-r.cx,0],R:[U.r-r.r,0],T:[0,U.y-r.y],M:[0,U.cy-r.cy],B:[0,U.b-r.b]}[side];this.shift(n,d[0],d[1]);});
+    this.msg(one?'已按页面对齐':'已对齐');
+  },
+  alL(){this.align('L')},alC(){this.align('C')},alR(){this.align('R')},alT(){this.align('T')},alM(){this.align('M')},alB(){this.align('B')},
+  distribute(axis){
+    if(!this.need(3))return;this.snap(this.sels);
+    const items=this.sels.map(n=>({n,r:this.rect(n)})).sort((a,b)=>axis==='h'?a.r.x-b.r.x:a.r.y-b.r.y);
+    const first=items[0].r,last=items[items.length-1].r;
+    const total=items.reduce((s,i)=>s+(axis==='h'?i.r.w:i.r.h),0);
+    const gap=((axis==='h'?last.r-first.x:last.b-first.y)-total)/(items.length-1);
+    let pos=axis==='h'?first.x:first.y;
+    items.forEach(i=>{const cur=axis==='h'?i.r.x:i.r.y;axis==='h'?this.shift(i.n,pos-cur,0):this.shift(i.n,0,pos-cur);pos+=(axis==='h'?i.r.w:i.r.h)+gap;});
+    this.msg('已等距排开');
+  },
+  disH(){this.distribute('h')},disV(){this.distribute('v')},
+  /* ----- size, reset, delete ----- */
+  scaleText(k){
+    if(!this.need())return;this.snap(this.sels);
+    this.sels.forEach(el=>{const nodes=[el,...el.querySelectorAll('*')].filter(n=>!/^(IMG|SVG|PATH|I)$/i.test(n.tagName));
+      const sizes=nodes.map(n=>parseFloat(getComputedStyle(n).fontSize));nodes.forEach((n,i)=>n.style.fontSize=(sizes[i]*k).toFixed(1)+'px');});
+  },
+  bigger(){this.scaleText(1.08);},smaller(){this.scaleText(1/1.08);},
+  reset(){if(!this.need())return;this.snap(this.sels);
+    this.sels.forEach(el=>{[el,...el.querySelectorAll('*')].forEach(n=>{n.style.removeProperty('font-size');if(!n.getAttribute('style'))n.removeAttribute('style');});
+      ['translate','width','height'].forEach(p=>el.style.removeProperty(p));if(!el.getAttribute('style'))el.removeAttribute('style');});this.msg('已复位');},
+  del(){if(!this.need())return;
+    const removed=this.sels.map(el=>({el,parent:el.parentNode,next:el.nextSibling}));
+    removed.forEach(({el})=>el.remove());this.undoStack.push({removed});this.select(null);this.mark();
+    this.msg(`已删除 ${removed.length} 个，Cmd+Z 可以找回`);},
+  /* ----- save ----- */
+  cleanHTML(){
+    const c=document.documentElement.cloneNode(true);
+    c.querySelectorAll('#edBar,#edHint,#edBox,.edBox2,.edGuide,.shard,.crumb,.cracks').forEach(n=>n.remove());
+    c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));
+    c.querySelectorAll('[spellcheck]').forEach(n=>n.removeAttribute('spellcheck'));
+    c.querySelectorAll('[data-busy]').forEach(n=>n.removeAttribute('data-busy'));
+    c.querySelectorAll('.cracked').forEach(n=>n.classList.remove('cracked'));
+    c.querySelectorAll('.slide').forEach(n=>n.classList.remove('active','visible'));
+    c.querySelector('.slide')?.classList.add('active');
+    c.querySelector('#deckStage')?.removeAttribute('style');
+    c.querySelector('#notesPanel')?.classList.remove('show');
+    const cn=c.querySelector('#counter');if(cn)cn.textContent='';
+    const sh=c.querySelector('#soundHint');if(sh)sh.textContent='';
+    const b=c.querySelector('body');b.classList.remove('editing','ed-dragging');if(!b.className)b.removeAttribute('class');
+    return '<!DOCTYPE html>\n'+c.outerHTML;
+  },
+  async save(){
+    const html=this.cleanHTML();
+    if(!this.server){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='index.html';a.click();
+      this.msg('已下载副本');return;}
+    try{const r=await fetch('/__save',{method:'PUT',headers:{'Content-Type':'text/html; charset=utf-8'},body:html});
+      const t=await r.text();if(!r.ok)throw new Error(t);
+      this.dirty=false;this.bar.querySelector('.save').classList.remove('dirty');this.msg('已保存 ✓');}
+    catch(err){this.msg('没保存上：'+(err.message||'编辑服务没开').slice(0,40));}
+  }
+};
+/* pointer: select (Shift adds), and drag when grabbing a non-text part */
+document.addEventListener('pointerdown',e=>{
+  if(!editor.isActive||e.target.closest('#edBar,#edBox'))return;
+  const el=editor.pick(e.target);
+  if(e.shiftKey){if(el){editor.select(el,true);e.preventDefault();}return;}
+  if(!(el&&editor.sels.includes(el)&&editor.sels.length>1))editor.select(el);
+  if(el&&!e.target.closest('[data-edit]'))editor.startDrag(e,'move');
+},true);
+document.addEventListener('input',e=>{if(editor.isActive&&e.target.closest('[data-edit]'))editor.mark();});
+/* keys while editing (runs before slide navigation) */
+addEventListener('keydown',e=>{
+  const typing=e.target.isContentEditable;
+  if((e.metaKey||e.ctrlKey)&&e.key==='s'){e.preventDefault();if(editor.isActive||editor.dirty)editor.save();return;}
+  if(!editor.isActive){if((e.key==='e'||e.key==='E')&&!typing&&!e.metaKey&&!e.ctrlKey)editor.enter();return;}
+  if(typing){
+    /* Delete/Backspace in an already-empty text box removes the box itself */
+    const tx=e.target.closest('[data-edit]');
+    if((e.key==='Delete'||e.key==='Backspace')&&tx&&!tx.textContent.trim()&&!tx.querySelector('img')){
+      e.preventDefault();tx.blur();editor.select(tx);editor.del();e.stopImmediatePropagation();return;}
+    /* Enter would split the box and spill text outside it: insert a line break instead */
+    if(e.key==='Enter'&&tx){e.preventDefault();document.execCommand('insertLineBreak');return;}
+    if(e.key==='Escape')e.target.blur();return;}
+  if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();editor.undo();e.stopImmediatePropagation();return;}
+  if((e.key==='Delete'||e.key==='Backspace')&&editor.sel){e.preventDefault();editor.del();e.stopImmediatePropagation();return;}
+  if(e.key==='e'||e.key==='E'||e.key==='Escape'){editor.exit();e.stopImmediatePropagation();return;}
+  const step=e.shiftKey?10:1,d={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];
+  if(d&&editor.sel){e.preventDefault();editor.nudge(...d);e.stopImmediatePropagation();}
+},true);
+addEventListener('beforeunload',e=>{if(editor.dirty){e.preventDefault();e.returnValue='';}});
+/* entry points: ?edit in the URL, the hidden top-left corner, or E */
+const hz=document.querySelector('.edit-hotzone'),et=document.getElementById('editToggle');let ht=null;
+et.addEventListener('click',()=>editor.enter());hz.addEventListener('click',()=>editor.enter());
+hz.addEventListener('mouseenter',()=>{clearTimeout(ht);et.classList.add('show');});
+hz.addEventListener('mouseleave',()=>{ht=setTimeout(()=>et.classList.remove('show'),400);});
+et.addEventListener('mouseenter',()=>clearTimeout(ht));
+et.addEventListener('mouseleave',()=>{ht=setTimeout(()=>et.classList.remove('show'),400);});
+{const _show=deck.show.bind(deck);deck.show=n=>{_show(n);if(editor.box)editor.select(null);};}
+if(/[?&]edit\b/.test(location.search))editor.enter();
+</script>
+
+
+</body></html>
