@@ -305,29 +305,24 @@ h1 em,h2 em,h3 em{color:var(--berry)}
 .sq-toy{left:90px;top:230px;width:460px;height:360px;--shell:#F0B95A;cursor:pointer;z-index:2;
   border-radius:50% 50% 44% 44% / 64% 64% 36% 36%;animation:sqIdle 3.2s ease-in-out infinite;
   background:
-    radial-gradient(ellipse 34% 20% at 32% 24%,rgba(255,255,255,.9),rgba(255,255,255,0) 70%),
-    radial-gradient(ellipse 10% 6% at 70% 20%,rgba(255,255,255,.7),transparent 70%),
     repeating-linear-gradient(45deg,transparent 0 40px,rgba(150,84,20,.28) 40px 44px),
     repeating-linear-gradient(-45deg,transparent 0 40px,rgba(150,84,20,.28) 40px 44px),
     radial-gradient(ellipse 80% 70% at 50% 35%,#F8D27F,#EBA94A 70%,#D98E35);
-  box-shadow:inset 0 -26px 40px rgba(170,95,30,.35),inset 0 10px 24px rgba(255,255,255,.35)}
+  box-shadow:inset 0 -26px 40px rgba(170,95,30,.35)}
 .sq-toy .shard{background:
-    radial-gradient(ellipse 34% 20% at 32% 24%,rgba(255,255,255,.9),rgba(255,255,255,0) 70%),
     repeating-linear-gradient(45deg,transparent 0 40px,rgba(150,84,20,.28) 40px 44px),
     repeating-linear-gradient(-45deg,transparent 0 40px,rgba(150,84,20,.28) 40px 44px),
     radial-gradient(ellipse 80% 70% at 50% 35%,#F8D27F,#EBA94A 70%,#D98E35)}
 .sq-toy:hover{scale:1.03 .97;transition:scale .25s}
 @keyframes sqIdle{0%,70%,100%{translate:0 0}78%{translate:0 -10px}86%{translate:0 2px}92%{translate:0 -3px}}
 .sq-mini{position:absolute;border-radius:50% 50% 46% 46% / 58% 58% 42% 42%;cursor:pointer;
-  background:radial-gradient(ellipse 34% 22% at 32% 26%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),
-    radial-gradient(ellipse 80% 70% at 50% 38%,var(--a),var(--b) 75%);
+  background:radial-gradient(ellipse 80% 70% at 50% 38%,var(--a),var(--b) 75%);
   box-shadow:inset 0 -10px 16px rgba(42,36,27,.12),0 10px 14px -6px rgba(42,36,27,.22)}
 .sq-mini.m1{left:0;top:500px;width:150px;height:122px;--a:#FBD3E4;--b:#E9A1C2;z-index:1;rotate:-6deg}
 .sq-mini.m2{left:520px;top:520px;width:112px;height:96px;--a:#E4DAF3;--b:#BFAEDC;z-index:1;rotate:8deg}
 .sq-mini.m3{left:455px;top:592px;width:86px;height:72px;--a:#F1F4B4;--b:#D3D964;z-index:3;rotate:-10deg}
 .sq-mini.m4{left:40px;top:612px;width:170px;height:58px;border-radius:30px;--a:#FFF8E2;--b:#F2DFA6;z-index:3;rotate:7deg;
-  background:radial-gradient(ellipse 40% 26% at 30% 30%,rgba(255,255,255,.95),transparent 70%),
-    repeating-linear-gradient(90deg,transparent 0 34px,rgba(214,170,80,.28) 34px 38px),
+  background:repeating-linear-gradient(90deg,transparent 0 34px,rgba(214,170,80,.28) 34px 38px),
     linear-gradient(#FFF8E2,#EFD99A)}
 .sq-liquid{position:absolute;left:0;top:0;width:640px;height:780px;overflow:visible;z-index:3;pointer-events:none!important;opacity:.93}
 .sq-liquid circle,.sq-liquid ellipse{transform-box:fill-box;transform-origin:center}
