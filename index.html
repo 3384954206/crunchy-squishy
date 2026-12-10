@@ -105,6 +105,7 @@ svg {
 }
 
 /* 7. Print one fixed-size slide per page */
+@page { size: 1920px 1080px; margin: 0; }
 @media print {
     html,
     body {
@@ -382,7 +383,7 @@ h1 em,h2 em,h3 em{color:var(--berry)}
 .s-anat[data-sq="2"] .step:nth-child(2),.s-anat[data-sq="3"] .step:nth-child(3){opacity:1;background:rgba(255,255,255,.82);box-shadow:0 10px 30px rgba(42,36,27,.08)}
 .s-anat[data-sq="0"] .step:nth-child(1) .num,.s-anat[data-sq="1"] .step:nth-child(2) .num,
 .s-anat[data-sq="2"] .step:nth-child(2) .num,.s-anat[data-sq="3"] .step:nth-child(3) .num{color:var(--berry)}
-@media print{.sq-demo{display:none!important}.s-anat .photo{opacity:1!important;scale:1!important}.s-anat .step{opacity:1!important}}
+@media print{.sq-demo{display:none!important}.s-anat[data-sq] .photo,.s-anat .photo{opacity:1!important;scale:1!important}.s-anat[data-sq] .step,.s-anat .step{opacity:1!important;background:var(--card)!important;box-shadow:none!important}.s-anat[data-sq] .step .num{color:inherit!important}}
 
 /* ===========================================
    SLIDE 4 · OPPOSITE
