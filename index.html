@@ -297,6 +297,70 @@ h1 em,h2 em,h3 em{color:var(--berry)}
 .s-anat .step h3{font-size:46px;line-height:1.05;margin-bottom:6px}
 .s-anat .step .num{font-size:64px}
 
+/* === SLIDE 3 · press-through demo ===
+   step 0 whole toy (card i) → 1 cracked (card ii) → 2 surprise spills (card ii)
+   → 3 the real photo (card iii) → click photo to start again */
+.sq-demo{position:absolute;left:110px;top:170px;width:640px;height:780px;z-index:3;pointer-events:none;transition:opacity .4s,transform .5s cubic-bezier(.34,1.56,.64,1)}
+.sq-demo>*{pointer-events:auto}
+.sq-toy{left:90px;top:230px;width:460px;height:360px;--shell:#F0B95A;cursor:pointer;z-index:2;
+  border-radius:50% 50% 44% 44% / 64% 64% 36% 36%;animation:sqIdle 3.2s ease-in-out infinite;
+  background:
+    radial-gradient(ellipse 34% 20% at 32% 24%,rgba(255,255,255,.9),rgba(255,255,255,0) 70%),
+    radial-gradient(ellipse 10% 6% at 70% 20%,rgba(255,255,255,.7),transparent 70%),
+    repeating-linear-gradient(45deg,transparent 0 40px,rgba(150,84,20,.28) 40px 44px),
+    repeating-linear-gradient(-45deg,transparent 0 40px,rgba(150,84,20,.28) 40px 44px),
+    radial-gradient(ellipse 80% 70% at 50% 35%,#F8D27F,#EBA94A 70%,#D98E35);
+  box-shadow:inset 0 -26px 40px rgba(170,95,30,.35),inset 0 10px 24px rgba(255,255,255,.35)}
+.sq-toy .shard{background:
+    radial-gradient(ellipse 34% 20% at 32% 24%,rgba(255,255,255,.9),rgba(255,255,255,0) 70%),
+    repeating-linear-gradient(45deg,transparent 0 40px,rgba(150,84,20,.28) 40px 44px),
+    repeating-linear-gradient(-45deg,transparent 0 40px,rgba(150,84,20,.28) 40px 44px),
+    radial-gradient(ellipse 80% 70% at 50% 35%,#F8D27F,#EBA94A 70%,#D98E35)}
+.sq-toy:hover{scale:1.03 .97;transition:scale .25s}
+@keyframes sqIdle{0%,70%,100%{translate:0 0}78%{translate:0 -10px}86%{translate:0 2px}92%{translate:0 -3px}}
+.sq-toy>.sq-face{position:absolute!important;left:50%;top:56%;width:200px;height:90px;translate:-50% 0;transition:opacity .2s}
+.sq-face i{position:absolute;display:block}
+.sq-face .e1,.sq-face .e2{width:22px;height:30px;border-radius:50%;background:#2A241B;top:6px;box-shadow:inset 5px 5px 0 -2px #fff}
+.sq-face .e1{left:48px}.sq-face .e2{right:48px}
+.sq-face .ck1,.sq-face .ck2{width:40px;height:22px;border-radius:50%;background:rgba(225,120,150,.55);top:40px;filter:blur(2px)}
+.sq-face .ck1{left:6px}.sq-face .ck2{right:6px}
+.sq-face .mo{left:50%;top:36px;width:30px;height:16px;translate:-50% 0;border:4px solid #2A241B;border-top:0;border-radius:0 0 20px 20px}
+.sq-toy.cracked>.sq-face{opacity:0}
+.sq-shadow{position:absolute;left:130px;top:590px;width:380px;height:44px;border-radius:50%;background:rgba(42,36,27,.16);filter:blur(10px);pointer-events:none!important}
+.sq-tap{position:absolute;left:0;right:0;top:660px;text-align:center;font:italic 400 30px/1 var(--serif);color:var(--ink-faint);pointer-events:none!important;animation:sqTap 2.4s ease-in-out infinite}
+@keyframes sqTap{0%,100%{opacity:.35}50%{opacity:.9}}
+.s-anat[data-sq="1"] .sq-tap,.s-anat[data-sq="2"] .sq-tap{opacity:0;animation:none}
+/* the surprise: glitter goo, sparkles and little charms */
+.sq-goo{position:absolute;border-radius:50%;pointer-events:none!important;
+  background:
+    radial-gradient(circle,rgba(255,255,255,.95) 0 1.4px,transparent 2px) 0 0/17px 19px,
+    radial-gradient(circle,rgba(255,236,140,.95) 0 1.2px,transparent 1.8px) 7px 9px/23px 21px,
+    radial-gradient(ellipse 40% 26% at 35% 30%,rgba(255,255,255,.8),transparent 70%),
+    linear-gradient(160deg,rgba(250,196,220,.95),rgba(236,170,214,.92) 55%,rgba(206,186,242,.92));
+  box-shadow:inset 0 -6px 14px rgba(120,60,140,.25),0 4px 10px rgba(120,60,140,.15)}
+.sq-drip{border-radius:45% 45% 50% 50% / 30% 30% 70% 70%}
+.sq-spark{position:absolute;width:26px;height:26px;pointer-events:none!important;
+  clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);background:var(--c,#FFE58A)}
+.sq-spark.tw{animation:sqTw 1.6s ease-in-out infinite}
+@keyframes sqTw{0%,100%{opacity:1;scale:1}50%{opacity:.3;scale:.6}}
+.sq-pool{z-index:1}.sq-drip,.sq-bit{z-index:3}.sq-spark{z-index:4}
+.sq-toy>.sq-core{position:absolute!important;z-index:1!important}
+.sq-bit{position:absolute;pointer-events:none!important;font:700 50px/1 var(--sans);text-shadow:0 2px 0 rgba(42,36,27,.12)}
+.sq-pearl{width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#F3E9F5 45%,#CDBEDB)}
+/* photo only shows on the last step; with no step set (saved file, PDF) everything shows as before */
+.s-anat[data-sq] .photo{transition:opacity .45s,scale .6s cubic-bezier(.34,1.56,.64,1)}
+.s-anat[data-sq="0"] .photo,.s-anat[data-sq="1"] .photo,.s-anat[data-sq="2"] .photo{opacity:0!important;scale:.7;pointer-events:none}
+.s-anat:not([data-sq]) .sq-demo,.s-anat[data-sq="3"] .sq-demo{opacity:0;transform:scale(.7);pointer-events:none}
+.s-anat:not([data-sq]) .sq-demo>*,.s-anat[data-sq="3"] .sq-demo>*{pointer-events:none}
+/* the cards follow the steps */
+.s-anat.sq-ready .step{transition:opacity .45s,background .45s,box-shadow .45s,transform .8s;transition-delay:0s}
+.s-anat[data-sq] .step{opacity:.38}
+.s-anat[data-sq="0"] .step:nth-child(1),.s-anat[data-sq="1"] .step:nth-child(2),
+.s-anat[data-sq="2"] .step:nth-child(2),.s-anat[data-sq="3"] .step:nth-child(3){opacity:1;background:rgba(255,255,255,.82);box-shadow:0 10px 30px rgba(42,36,27,.08)}
+.s-anat[data-sq="0"] .step:nth-child(1) .num,.s-anat[data-sq="1"] .step:nth-child(2) .num,
+.s-anat[data-sq="2"] .step:nth-child(2) .num,.s-anat[data-sq="3"] .step:nth-child(3) .num{color:var(--berry)}
+@media print{.sq-demo{display:none!important}.s-anat .photo{opacity:1!important;scale:1!important}.s-anat .step{opacity:1!important}}
+
 /* ===========================================
    SLIDE 4 · OPPOSITE
    =========================================== */
@@ -521,6 +585,11 @@ body.ed-dragging,body.ed-dragging *{cursor:move!important;user-select:none!impor
   <div class="eyebrow" data-edit="">The object</div>
   <div class="blob b2 blush bg pop d1"></div>
   <img class="pic photo pop d2" src="lineup.jpg" alt="Crunchy squishies shaped like pineapple buns, cheese sticks and round animals, in frosted bags">
+  <div class="sq-demo" aria-hidden="true">
+    <div class="sq-shadow"></div>
+    <div class="blob sq-toy"><span class="sq-face"><i class="e1"></i><i class="e2"></i><i class="ck1"></i><i class="ck2"></i><i class="mo"></i></span></div>
+    <div class="sq-tap">press me</div>
+  </div>
   <h2 class="h-page reveal d2" data-edit="">A shell made <em>to crack</em></h2>
   <div class="steps">
     <div class="step reveal d3" style="translate: 0px -42px;"><span class="num">i.</span><div><h3 data-edit="">A thin, crisp wax shell</h3><p class="small" data-edit="">Press down and it snaps with a clean crack.</p></div></div>
@@ -746,6 +815,7 @@ class SlidePresentation{
     if(document.body.classList.contains('editing'))return;
     const pic=e.target.closest('.pic');
     if(pic){pic.animate([{scale:'1 1'},{scale:'1.08 .9'},{scale:'.97 1.04'},{scale:'1 1'}],{duration:520,easing:'ease-out'});return;}
+    if(e.target.closest('.sq-demo'))return; /* slide 3 has its own steps */
     const b=e.target.closest('.blob');if(!b||b.dataset.busy)return;
     b.classList.contains('cracked')?Crush.seal(b):Crush.crack(b,e);
   });}
@@ -851,6 +921,94 @@ const Crush={
   reset(slide){slide.querySelectorAll('.blob.cracked').forEach(b=>{b.classList.remove('cracked');b.querySelectorAll('.shard,.crumb').forEach(d=>d.remove());});}
 };
 const deck=new SlidePresentation();
+
+/* ===========================================
+   SLIDE 3 · PRESS-THROUGH DEMO
+   click the toy: 0 whole → 1 cracked → 2 surprise → 3 photo; click the photo to restart.
+   → / Space also step through it before moving on.
+   =========================================== */
+const Sq={
+  slide:document.querySelector('.s-anat'),
+  get demo(){return this.slide&&this.slide.querySelector('.sq-demo');},
+  get toy(){return this.slide&&this.slide.querySelector('.sq-toy');},
+  step:0,busy:false,timers:[],
+  set(n){this.step=n;this.slide.dataset.sq=n;},
+  init(){if(!this.slide||!this.demo)return;this.set(0);
+    document.addEventListener('click',e=>{
+      if(document.body.classList.contains('editing')||!this.slide.classList.contains('active'))return;
+      if(e.target.closest('.sq-toy'))this.advance(e);
+      else if(this.step===3&&e.target.closest('.s-anat .photo'))this.restart();
+    });},
+  later(fn,ms){this.timers.push(setTimeout(fn,ms));},
+  advance(e){
+    if(this.busy||!this.slide.classList.contains('active'))return false;
+    if(this.step>=3)return false;
+    this.busy=true;
+    if(this.step===0){Crush.crack(this.toy,e&&e.clientX!==undefined&&e.target.closest('.sq-toy')?e:null);this.set(1);this.later(()=>this.busy=false,750);}
+    else if(this.step===1){this.surprise();this.set(2);this.later(()=>this.busy=false,900);}
+    else {this.set(3);this.later(()=>this.busy=false,600);}
+    return true;},
+  restart(){this.clear();this.set(0);
+    this.toy.animate([{scale:'.4 .4',opacity:0},{scale:'1.08 .92',opacity:1,offset:.6},{scale:'.97 1.03'},{scale:'1 1'}],{duration:650,easing:'ease-out'});},
+  clear(){this.timers.forEach(clearTimeout);this.timers=[];this.busy=false;
+    if(!this.demo)return;
+    this.demo.querySelectorAll('.sq-fx').forEach(n=>n.remove());
+    const t=this.toy;t.classList.remove('cracked');t.querySelectorAll('.shard,.crumb,.cracks').forEach(n=>n.remove());delete t.dataset.busy;},
+  /* little sounds: a wet squelch, then glittery pings */
+  sound(){if(Crush.muted)return;try{Crush.ctx=Crush.ctx||new (window.AudioContext||window.webkitAudioContext)();const ctx=Crush.ctx,t=ctx.currentTime;
+    const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(70,t+.25);
+    g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.32);
+    [1568,2093,2637,3136].forEach((f,i)=>{const p=ctx.createOscillator(),q=ctx.createGain();p.type='sine';p.frequency.value=f;
+      q.gain.setValueAtTime(0,t+.18+i*.07);q.gain.linearRampToValueAtTime(.07,t+.19+i*.07);q.gain.exponentialRampToValueAtTime(.001,t+.6+i*.07);
+      p.connect(q).connect(ctx.destination);p.start(t+.18+i*.07);p.stop(t+.7+i*.07);});}catch(err){}},
+  add(cls,css,html){const d=document.createElement('div');d.className='sq-fx '+cls;d.style.cssText=css;if(html)d.textContent=html;this.demo.appendChild(d);return d;},
+  surprise(){
+    const R=Crush.rnd.bind(Crush),D=this.demo,cx=320,cy=430,floor=620;
+    this.sound();
+    this.toy.animate([{scale:'1 1'},{scale:'1.1 .84',offset:.3},{scale:'.96 1.05',offset:.65},{scale:'1 1'}],{duration:620,easing:'ease-out'});
+    if(Crush.reduced){this.add('sq-goo','left:170px;top:560px;width:300px;height:80px');return;}
+    /* 1 · glitter goo bursts out of the core and pools under the toy */
+    /* the core turns into glittery goo */
+    const core=document.createElement('div');core.className='sq-fx sq-goo sq-core';core.style.cssText='left:28%;top:26%;width:44%;height:44%';this.toy.appendChild(core);
+    core.animate([{transform:'scale(.1)',opacity:0},{transform:'scale(1.15)',opacity:1,offset:.5},{transform:'scale(1)',opacity:1}],{duration:700,easing:'ease-out',fill:'forwards'});
+    const pool=this.add('sq-goo sq-pool','left:90px;top:'+(floor-62)+'px;width:460px;height:110px;transform-origin:50% 30%');
+    pool.animate([{transform:'scale(.1,.2)',opacity:0},{transform:'scale(.6,.8)',opacity:1,offset:.3},{transform:'scale(1.06,1.1)',offset:.7},{transform:'scale(1,1)'}],{duration:1100,delay:120,easing:'cubic-bezier(.3,.7,.4,1)',fill:'both'});
+    for(let i=0;i<7;i++){const w=R(46,86),x=cx+R(-150,150)-w/2,drip=i<4;
+      const g=this.add('sq-goo'+(drip?' sq-drip':''),`left:${x}px;top:${cy-w/2}px;width:${w}px;height:${drip?w*1.3:w}px`);
+      const ty=drip?(floor-cy-R(20,60)):R(-90,40),tx=drip?R(-10,10):R(-120,120);
+      g.animate([{transform:'translate(0,0) scale(.1)',opacity:0},{transform:`translate(${tx*.5}px,${Math.min(ty,0)-R(30,70)}px) scale(1.1)`,opacity:1,offset:.35},
+        {transform:`translate(${tx}px,${ty}px) scale(${drip?'.9,1.25':'1'})`,opacity:drip?1:0}],
+        {duration:R(900,1300),delay:R(0,140),easing:'cubic-bezier(.25,.7,.45,1)',fill:'forwards'});}
+    /* 2 · sparkles burst out; some keep twinkling */
+    const cols=['#FFE58A','#FFFFFF','#F7B6D2','#D6DD63','#C9BEDC'];
+    for(let i=0;i<30;i++){const s=R(22,50),stay=i<14;
+      const k=this.add('sq-spark',`left:${cx-s/2}px;top:${cy-s/2}px;width:${s}px;height:${s}px;--c:${cols[i%cols.length]}`);
+      const a=R(-Math.PI,0)+R(-.4,.4),r=R(140,330),tx=Math.cos(a)*r,ty=Math.sin(a)*r*.9;
+      const an=k.animate([{transform:'translate(0,0) rotate(0) scale(.2)',opacity:0},{transform:`translate(${tx}px,${ty}px) rotate(${R(-90,90)}deg) scale(1)`,opacity:1,offset:.6},
+        {transform:`translate(${tx*1.05}px,${ty+(stay?0:60)}px) rotate(${R(-120,120)}deg) scale(${stay?1:.3})`,opacity:stay?1:0}],
+        {duration:R(800,1200),delay:R(60,260),easing:'cubic-bezier(.2,.7,.4,1)',fill:'forwards'});
+      if(stay)an.onfinish=()=>k.classList.add('tw');}
+    /* 3 · little charms tumble out and land on the table */
+    const bits=[['♥','#E1A4C2'],['★','#D6DD63'],['pearl'],['♥','#C9BEDC'],['✿','#F7B6D2'],['pearl'],['★','#FFD36E'],['♥','#E8909F'],['pearl'],['✿','#B7C7A8']];
+    bits.forEach(([g,c],i)=>{
+      const k=g==='pearl'?this.add('sq-bit sq-pearl',`left:${cx-16}px;top:${cy-16}px`):this.add('sq-bit',`left:${cx-25}px;top:${cy-25}px;color:${c}`,g);
+      const side=i%2?1:-1,lx=side*R(90,290),ly=floor-cy+R(0,50),peak=-R(120,240),rot=R(-260,260);
+      k.animate([{transform:'translate(0,0) rotate(0) scale(.3)',opacity:0},
+        {transform:`translate(${lx*.5}px,${peak}px) rotate(${rot*.5}deg) scale(1)`,opacity:1,offset:.4},
+        {transform:`translate(${lx}px,${ly}px) rotate(${rot}deg) scale(1)`,opacity:1,offset:.82},
+        {transform:`translate(${lx*1.02}px,${ly-14}px) rotate(${rot}deg)`,offset:.91},
+        {transform:`translate(${lx*1.03}px,${ly}px) rotate(${rot}deg)`,opacity:1}],
+        {duration:R(1000,1400),delay:R(120,420),easing:'cubic-bezier(.3,.6,.5,1)',fill:'forwards'});});
+  }
+};
+Sq.init();
+/* arrow keys / Space walk through the demo before leaving slide 3; leaving resets it */
+{const _next=deck.next.bind(deck);deck.next=()=>{if(Sq.slide&&Sq.slide.classList.contains('active')&&!document.body.classList.contains('editing')&&Sq.step<3){if(!Sq.busy)Sq.advance(null);return;}_next();};
+ const _show=deck.show.bind(deck);deck.show=n=>{const was=Sq.slide&&Sq.slide.classList.contains('active');_show(n);
+   if(!Sq.slide)return;const now=Sq.slide.classList.contains('active');
+   if(was&&!now){Sq.clear();Sq.set(0);Sq.slide.classList.remove('sq-ready');}
+   if(now&&!was){Sq.clear();Sq.set(0);setTimeout(()=>Sq.slide.classList.add('sq-ready'),1000);}};
+ if(Sq.slide&&Sq.slide.classList.contains('active'))setTimeout(()=>Sq.slide.classList.add('sq-ready'),1000);}
 
 /* ===========================================
    EDITOR (press E, or open through 编辑幻灯片.command)
@@ -1034,6 +1192,7 @@ const editor={
     c.querySelectorAll('[spellcheck]').forEach(n=>n.removeAttribute('spellcheck'));
     c.querySelectorAll('[data-busy]').forEach(n=>n.removeAttribute('data-busy'));
     c.querySelectorAll('.cracked').forEach(n=>n.classList.remove('cracked'));
+    c.querySelectorAll('.sq-fx').forEach(n=>n.remove());c.querySelectorAll('[data-sq]').forEach(n=>n.removeAttribute('data-sq'));c.querySelectorAll('.sq-ready').forEach(n=>n.classList.remove('sq-ready'));
     c.querySelectorAll('.slide').forEach(n=>n.classList.remove('active','visible'));
     c.querySelector('.slide')?.classList.add('active');
     c.querySelector('#deckStage')?.removeAttribute('style');
