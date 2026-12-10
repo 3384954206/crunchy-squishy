@@ -283,6 +283,12 @@ h1 em,h2 em,h3 em{color:var(--berry)}
 .s-hook .bB{left:1340px;top:560px;width:500px;height:380px;padding:0 70px}
 .s-hook .blob .h-card{font-size:56px}
 .s-hook .blob .small{color:var(--ink);margin-top:14px}
+.s-hook .pcred{right:90px;top:960px}
+/* blobs that hide a picture: crack it and the picture shows through the broken shell */
+.blob>img.rv{position:absolute!important;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;z-index:0!important;pointer-events:none}
+.blob[data-reveal]>h3,.blob[data-reveal]>p{transition:opacity .25s}
+.blob[data-reveal].cracked>h3,.blob[data-reveal].cracked>p{opacity:0}
+.blob[data-reveal].cracked{z-index:5}
 .s-hook .arrow{position:absolute;left:1240px;top:600px;font:italic 400 120px/1 var(--serif);color:var(--ink-soft);transform:rotate(30deg)}
 
 /* ===========================================
@@ -564,7 +570,7 @@ body.ed-dragging,body.ed-dragging *{cursor:move!important;user-select:none!impor
   <div class="blob b3 sage bl2 pop d4"></div>
   <img class="pic photo pop d3" src="crush.jpg" alt="Two hands crushing an apple-shaped crunchy squishy">
   <div class="credit" style="translate: 21px 1px;">Image: @Lulu Pop</div>
-  <aside class="notes">最近刷社交媒体时，我被一个古怪的小玩意儿吸引了。这是一种被称为“脆皮捏捏”、一捏就碎的解压玩具，今年在中国社交媒体上火得一塌糊涂，后来也风靡了 TikTok。</aside>
+  <aside class="notes">最近刷社交媒体时，我被一个古怪的小玩意儿吸引了。这是一种被称为“脆皮捏捏”、一捏就碎的解压玩具，今年在中国社交媒体上火得一塌糊涂，在 Instagram 上也很火。</aside>
   <aside class="notes-en">Hi everyone. My report from 2026 is about a strange little toy.</aside>
 </section>
 
@@ -572,12 +578,13 @@ body.ed-dragging,body.ed-dragging *{cursor:move!important;user-select:none!impor
 <section class="slide s-hook">
   
   <h2 class="h-page reveal d1" data-edit="">Scrolling social media, I was <em>pulled in</em> by a toy that breaks at the first squeeze</h2>
-  <p class="body lede reveal d2" data-edit="">It is called the crunchy squishy. This year it went wildly viral on Chinese social media, and then it took over TikTok too.</p>
-  <div class="blob pink bA pop d3" style="translate: -9px 46px;"><h3 class="h-card" data-edit="">Viral in China</h3><p class="small" data-edit=""><br></p></div>
-  <div class="blob b2 lilac bB pop d5" style="translate: 0px -20px;"><h3 class="h-card" data-edit="">…then TikTok</h3><p class="small" data-edit=""><br></p></div>
+  <p class="body lede reveal d2" data-edit="">It is called the crunchy squishy. This year it went wildly viral on Chinese social media, and on Instagram too.</p>
+  <div class="blob pink bA pop d3" data-reveal="shot-rednote.jpg" data-pos="50% 50%" style="translate: -9px 46px;"><h3 class="h-card" data-edit="">Viral in China</h3><p class="small" data-edit=""><br></p></div>
+  <div class="blob b2 lilac bB pop d5" data-reveal="shot-instagram.jpg" data-pos="50% 42%" style="translate: 0px -20px;"><h3 class="h-card" data-edit="">…and Instagram</h3><p class="small" data-edit=""><br></p></div>
   
-  <aside class="notes">最近刷社交媒体时，我被一个古怪的小玩意儿吸引了。这是一种被称为“脆皮捏捏”、一捏就碎的解压玩具，今年在中国社交媒体上火得一塌糊涂，后来也风靡了 TikTok。</aside>
-  <aside class="notes-en">Recently, while I was scrolling social media, a strange little thing caught my eye. It's called the crunchy squishy, a stress toy that breaks the moment you squeeze it. This year it went crazy on Chinese social media, and then it took over TikTok too.</aside>
+  <p class="pcred reveal d6" data-edit="">Screenshots: Rednote and Instagram search, Dec 2026</p>
+  <aside class="notes">最近刷社交媒体时，我被一个古怪的小玩意儿吸引了。这是一种被称为“脆皮捏捏”、一捏就碎的解压玩具，今年在中国社交媒体上火得一塌糊涂，在 Instagram 上也很火。</aside>
+  <aside class="notes-en">Recently, while I was scrolling social media, a strange little thing caught my eye. It's called the crunchy squishy, a stress toy that breaks the moment you squeeze it. This year it went crazy on Chinese social media, and on Instagram too. (Cue: click each blob to show the search results on Rednote and Instagram.)</aside>
 </section>
 
 <!-- ============ 3 · ANATOMY ============ -->
@@ -900,8 +907,11 @@ const Crush={
     setTimeout(()=>{
       this.sound('crack');
       b.classList.add('cracked');ck.remove();
+      if(b.dataset.reveal){const im=document.createElement('img');im.className='rv';im.src=b.dataset.reveal;im.alt='';im.style.objectPosition=b.dataset.pos||'50% 50%';
+        b.insertBefore(im,b.firstChild);im.animate([{opacity:0,transform:'scale(.85)'},{opacity:1,transform:'scale(1)'}],{duration:450,delay:120,easing:'cubic-bezier(.34,1.4,.64,1)',fill:'both'});
+        b.animate([{scale:'1'},{scale:'1.12'}],{duration:500,delay:150,easing:'cubic-bezier(.34,1.4,.64,1)',fill:'forwards'});}
       shards.forEach(({d,o})=>{
-        if(!o.inner&&Math.random()<.5){ /* this piece of shell stays on, just loosened */
+        if(!o.inner&&!b.dataset.reveal&&Math.random()<.5){ /* this piece of shell stays on, just loosened */
           d.classList.add('stay');
           d.animate([{transform:'none'},{transform:`translate(${Math.cos(o.ang)*this.rnd(4,12)}px,${Math.sin(o.ang)*this.rnd(4,12)+this.rnd(2,8)}px) rotate(${this.rnd(-4,4)}deg)`}],
             {duration:380,easing:'cubic-bezier(.34,1.56,.64,1)',fill:'forwards'});
@@ -935,12 +945,13 @@ const Crush={
       const dist=this.rnd(80,160);
       d.animate([{transform:`translate(${Math.cos(o.ang)*dist}px,${Math.sin(o.ang)*dist}px) rotate(${this.rnd(-40,40)}deg)`,opacity:0},{transform:'none',opacity:1}],
         {duration:this.rnd(380,520),easing:'cubic-bezier(.34,1.4,.64,1)',fill:'forwards'});return d;});
-    setTimeout(()=>{b.classList.remove('cracked');shards.concat(stay).forEach(d=>d.remove());
+    if(b.dataset.reveal){b.getAnimations().forEach(a=>{if(!(window.CSSAnimation&&a instanceof CSSAnimation))a.cancel();});b.querySelectorAll('img.rv').forEach(im=>im.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'}));}
+    setTimeout(()=>{b.classList.remove('cracked');shards.concat(stay).forEach(d=>d.remove());b.querySelectorAll('img.rv').forEach(d=>d.remove());
       b.animate([{scale:'1 1'},{scale:'.94 1.06'},{scale:'1.02 .98'},{scale:'1 1'}],{duration:420,easing:'ease-out'});
       delete b.dataset.busy;},540);
   },
   /* leaving a slide re-seals everything on it, so the deck is clean when you come back */
-  reset(slide){slide.querySelectorAll('.blob.cracked').forEach(b=>{b.classList.remove('cracked');b.querySelectorAll('.shard,.crumb').forEach(d=>d.remove());});}
+  reset(slide){slide.querySelectorAll('.blob.cracked').forEach(b=>{b.classList.remove('cracked');b.getAnimations().forEach(a=>{if(!(window.CSSAnimation&&a instanceof CSSAnimation))a.cancel();});b.querySelectorAll('.shard,.crumb,img.rv').forEach(d=>d.remove());});}
 };
 const deck=new SlidePresentation();
 
@@ -1096,7 +1107,7 @@ const editor={
     this.isActive=true;document.body.classList.add('editing');
     this.bar.style.display=this.hint.style.display='';
     document.querySelectorAll('[data-edit]').forEach(el=>{el.contentEditable='true';el.spellcheck=false;});
-    document.querySelectorAll('.blob.cracked').forEach(b=>{b.classList.remove('cracked');b.querySelectorAll('.shard,.crumb').forEach(d=>d.remove());});
+    document.querySelectorAll('.blob.cracked').forEach(b=>{b.classList.remove('cracked');b.getAnimations().forEach(x=>{if(!(window.CSSAnimation&&x instanceof CSSAnimation))x.cancel();});b.querySelectorAll('.shard,.crumb,img.rv').forEach(d=>d.remove());});
     if(!this.server){this.msg('只能下载副本');this.hint.textContent='现在不能直接保存：请双击文件夹里的「编辑幻灯片.command」再改。按 Cmd+S 会下载一份副本。';}
     this.loop();
   },
@@ -1231,7 +1242,7 @@ const editor={
   /* ----- save ----- */
   cleanHTML(){
     const c=document.documentElement.cloneNode(true);
-    c.querySelectorAll('#edBar,#edHint,#edBox,.edBox2,.edGuide,.shard,.crumb,.cracks').forEach(n=>n.remove());
+    c.querySelectorAll('#edBar,#edHint,#edBox,.edBox2,.edGuide,.shard,.crumb,.cracks,img.rv').forEach(n=>n.remove());
     c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));
     c.querySelectorAll('[spellcheck]').forEach(n=>n.removeAttribute('spellcheck'));
     c.querySelectorAll('[data-busy]').forEach(n=>n.removeAttribute('data-busy'));
