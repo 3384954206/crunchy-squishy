@@ -284,6 +284,23 @@ h1 em,h2 em,h3 em{color:var(--berry)}
 .s-hook .blob .h-card{font-size:56px}
 .s-hook .blob .small{color:var(--ink);margin-top:14px}
 .s-hook .pcred{right:90px;top:960px}
+/* video: a squishy-shaped thumbnail; click to play it large */
+.vid{position:absolute;left:80px;top:780px;display:flex;align-items:center;gap:28px;cursor:pointer}
+.vthumb{position:relative;width:190px;height:190px;border-radius:58% 42% 54% 46% / 46% 56% 44% 54%;overflow:hidden;
+  background:#2A241B;box-shadow:0 0 0 8px var(--lemon);animation:breathe 10s ease-in-out infinite alternate}
+.vthumb video{width:100%;height:100%;object-fit:cover;pointer-events:none;display:block}
+.vplay{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:rgba(242,238,223,.92);
+  box-shadow:0 6px 18px rgba(42,36,27,.3);transition:transform .25s}
+.vplay::after{content:'';position:absolute;left:28px;top:21px;border-left:22px solid var(--berry);border-top:14px solid transparent;border-bottom:14px solid transparent}
+.vid:hover .vplay{transform:scale(1.12)}
+.vlabel{font:italic 400 40px/1.2 var(--serif);color:var(--ink)}
+.vlabel em{color:var(--berry)}
+/* the pop-up player (lives outside the scaled stage) */
+.vlight{position:fixed;inset:0;z-index:20000;background:rgba(42,36,27,.86);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .3s}
+.vlight.show{opacity:1}
+.vlight video{height:88vh;max-width:92vw;border-radius:28px;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.vlight .vclose{position:absolute;top:22px;right:28px;width:52px;height:52px;border:0;border-radius:50%;background:rgba(242,238,223,.16);color:#F2EEDF;font:400 34px/1 var(--sans);cursor:pointer}
+.vlight .vclose:hover{background:rgba(242,238,223,.3)}
 /* blobs that hide a picture: crack it and the picture shows through the broken shell */
 .blob>img.rv{position:absolute!important;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;z-index:0!important;pointer-events:none}
 .blob[data-reveal]>h3,.blob[data-reveal]>p{transition:opacity .25s}
@@ -582,9 +599,10 @@ body.ed-dragging,body.ed-dragging *{cursor:move!important;user-select:none!impor
   <div class="blob pink bA pop d3" data-reveal="shot-rednote.jpg" data-pos="50% 50%" style="translate: -9px 46px;"><h3 class="h-card" data-edit="">Viral in China</h3><p class="small" data-edit=""><br></p></div>
   <div class="blob b2 lilac bB pop d5" data-reveal="shot-instagram.jpg" data-pos="50% 42%" style="translate: 0px -20px;"><h3 class="h-card" data-edit="">…and Instagram</h3><p class="small" data-edit=""><br></p></div>
   
+  <div class="vid pop d4" data-video="squishy.mp4"><div class="vthumb"><video src="squishy.mp4#t=2" muted playsinline preload="metadata"></video><span class="vplay"></span></div><p class="vlabel" data-edit="">Watch one <em>crack</em></p></div>
   <p class="pcred reveal d6" data-edit="">Screenshots: Rednote and Instagram search, Dec 2026</p>
   <aside class="notes">最近刷社交媒体时，我被一个古怪的小玩意儿吸引了。这是一种被称为“脆皮捏捏”、一捏就碎的解压玩具，今年在中国社交媒体上火得一塌糊涂，在 Instagram 上也很火。</aside>
-  <aside class="notes-en">Recently, while I was scrolling social media, a strange little thing caught my eye. It's called the crunchy squishy, a stress toy that breaks the moment you squeeze it. This year it went crazy on Chinese social media, and on Instagram too. (Cue: click each blob to show the search results on Rednote and Instagram.)</aside>
+  <aside class="notes-en">Recently, while I was scrolling social media, a strange little thing caught my eye. It's called the crunchy squishy, a stress toy that breaks the moment you squeeze it. This year it went crazy on Chinese social media, and on Instagram too. (Cue: click each blob to show the search results on Rednote and Instagram. Click the video to show one being crushed; Esc closes it.)</aside>
 </section>
 
 <!-- ============ 3 · ANATOMY ============ -->
@@ -954,6 +972,32 @@ const Crush={
   reset(slide){slide.querySelectorAll('.blob.cracked').forEach(b=>{b.classList.remove('cracked');b.getAnimations().forEach(a=>{if(!(window.CSSAnimation&&a instanceof CSSAnimation))a.cancel();});b.querySelectorAll('.shard,.crumb,img.rv').forEach(d=>d.remove());});}
 };
 const deck=new SlidePresentation();
+
+/* ===========================================
+   VIDEO POP-UP: click a .vid to play its video large; click outside, × or Esc to close
+   =========================================== */
+const Vid={
+  box:null,
+  open(src){if(this.box)return;
+    const b=document.createElement('div');b.className='vlight';
+    b.innerHTML='<video controls playsinline></video><button class="vclose" aria-label="Close">×</button>';
+    const v=b.querySelector('video');v.src=src;document.body.appendChild(b);this.box=b;
+    requestAnimationFrame(()=>b.classList.add('show'));v.play().catch(()=>{});
+    b.addEventListener('click',e=>{if(e.target===b||e.target.closest('.vclose'))this.close();});},
+  close(){const b=this.box;if(!b)return;this.box=null;const v=b.querySelector('video');v.pause();
+    b.classList.remove('show');setTimeout(()=>b.remove(),300);}
+};
+document.addEventListener('click',e=>{
+  if(document.body.classList.contains('editing'))return;
+  const t=e.target.closest('.slide.active .vid');if(t)Vid.open(t.dataset.video);
+});
+/* while the video is open, keys belong to it: Esc closes, Space plays/pauses, nothing turns the slide */
+addEventListener('keydown',e=>{if(!Vid.box)return;
+  e.stopImmediatePropagation();
+  if(e.key==='Escape'){Vid.close();e.preventDefault();}
+  else if(e.key===' '){const v=Vid.box.querySelector('video');v.paused?v.play():v.pause();e.preventDefault();}
+},true);
+{const _show=deck.show.bind(deck);deck.show=n=>{if(Vid.box)return;_show(n);};}
 
 /* ===========================================
    SLIDE 3 · PRESS-THROUGH DEMO
