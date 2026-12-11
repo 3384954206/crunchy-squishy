@@ -836,7 +836,7 @@ class SlidePresentation{
     this.notes=document.getElementById('notesPanel');
     this.i=0;this.lock=false;
     this.scale();addEventListener('resize',()=>this.scale());
-    this.keys();this.touch();this.wheel();this.squish();
+    this.keys();this.touch();this.wheel();this.squish();this.sync();
     const h=parseInt(location.hash.slice(1));this.show(isNaN(h)?0:h-1);
   }
   scale(){const f=Math.min(innerWidth/1920,innerHeight/1080);
@@ -847,8 +847,11 @@ class SlidePresentation{
     this.counter.textContent=`${this.i+1} / ${this.slides.length}`;
     const a=this.slides[this.i].querySelector('aside.notes-en')||this.slides[this.i].querySelector('aside.notes');this.notes.textContent=a?a.textContent:'';
     history.replaceState(null,'','#'+(this.i+1));
+    try{localStorage.setItem('csSlide',String(this.i));}catch(e){}
   }
   next(){this.show(this.i+1)} prev(){this.show(this.i-1)}
+  /* presenter sync: notes.html in another window sends csCmd */
+  sync(){addEventListener('storage',e=>{if(e.key==='csCmd'&&e.newValue){const n=parseInt(e.newValue);if(!isNaN(n)&&n!==this.i)this.show(n);}});}
   keys(){addEventListener('keydown',e=>{
     if(document.body.classList.contains('editing')&&e.target.isContentEditable)return;
     if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();this.next();}

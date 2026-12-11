@@ -54,7 +54,9 @@ function show(){
   $('next').textContent=i<S.length-1?'下一页：'+S[i+1].t:'最后一页';
   try{history.replaceState(null,'','#'+(i+1));}catch(e){}
 }
-function go(d){i=Math.min(Math.max(i+d,0),S.length-1);show();}
+function go(d){i=Math.min(Math.max(i+d,0),S.length-1);show();try{localStorage.setItem('csCmd',i+'|'+Date.now());}catch(e){}}
+/* presenter sync: follow the slide window when it moves */
+addEventListener('storage',e=>{if(e.key==='csSlide'&&e.newValue!==null){const n=parseInt(e.newValue);if(!isNaN(n)&&n!==i){i=n;show();}}});
 $('prev').onclick=()=>go(-1);$('fwd').onclick=()=>go(1);
 $('lang').onclick=()=>{zh=!zh;store.set('notesZh',zh?'1':'0');show();};
 $('fs').onclick=()=>{fs=fs>=30?18:fs+3;store.set('notesFs',fs);document.documentElement.style.setProperty('--fs',fs+'px');};
